@@ -40,6 +40,11 @@ Format Convert Copy strictly supports both Desktop (macOS, Windows, Linux) and M
 - **WhatsApp (`convertToWhatsApp`)**:
   - Support WhatsApp syntax (`*bold*`, `_italic_`, `~strike~`, ```` ```code``` ````).
   - Expand Markdown links `[title](url)` into `title (url)`.
+- **Microsoft Teams (`convertToTeamsHtml` / `convertToTeamsPlain`)**:
+  - **Semantic HTML (`text/html`)**: Primary clipboard format on all platforms. Teams keeps `<h1>`-`<h6>`, `<b>`, `<i>`, `<u>`, `<del>`, `<code>`, `<a>`, nested `<ul>`/`<ol>`, `<blockquote>`, `<pre><code>`, `<table>`, `<hr>`, and inline `background-color`.
+  - Teams drops `<s>`, `<mark>`, `<sub>`/`<sup>`, and `<input type="checkbox">`: use `<del>` for strikethrough, `background-color` for `==highlight==`, and `☐`/`☑` for task lists.
+  - Tables render as real HTML tables; `<p>` has no margins, so blank lines between paragraphs become `<p>&nbsp;</p>`.
+  - **Plain Text Fallback**: Markdown with wikilinks, embeds, callouts, and checkboxes resolved.
 
 ---
 
@@ -62,7 +67,7 @@ Format Convert Copy strictly supports both Desktop (macOS, Windows, Linux) and M
   - Never merge a PR until all CI checks pass (All Green).
 - **Automated GitHub Release via Tags**:
   - Tag push (`X.Y.Z`, **no `v` prefix**; it must exactly match the `manifest.json` version or Obsidian cannot find the release) triggers `.github/workflows/release.yml` which tests, builds, and attaches `main.js`, `manifest.json`, and `styles.css`.
-  - **Before releasing changes to converters, clipboard handling, or regular expressions**, complete the end-to-end Slack and WhatsApp check in [docs/release-verification.md](./docs/release-verification.md) using a beta tag (`X.Y.Z-beta.N`), then tag the final version.
+  - **Before releasing changes to converters, clipboard handling, or regular expressions**, complete the end-to-end Slack, WhatsApp, Discord, and Microsoft Teams check in [docs/release-verification.md](./docs/release-verification.md) using a beta tag (`X.Y.Z-beta.N`), then tag the final version.
   - Bump versions synchronously using:
     ```bash
     npm version [patch | minor | major]
@@ -94,9 +99,10 @@ Quality assurance guidelines and testing architecture are detailed in [`docs/tes
   - **Slack Edge Cases**: [`tests/manual/slack-edge-cases.md`](./tests/manual/slack-edge-cases.md) (Visual rendering, consecutive blank line collapse, blockquote isolation, math-in-prose collisions, LaTeX subscripts, balanced parenthesis URLs).
   - **Discord Comprehensive**: [`tests/manual/discord-comprehensive-test.md`](./tests/manual/discord-comprehensive-test.md) (Native headings `#..###`, underline `__text__`, spoiler `||spoiler||`, task strikethroughs, tables, code blocks).
   - **WhatsApp Comprehensive**: [`tests/manual/whatsapp-comprehensive-test.md`](./tests/manual/whatsapp-comprehensive-test.md) (Bold `*text*`, italic `_text_`, strike `~text~`, heading bolding, URL link expansion `title (url)`, tables).
+  - **Microsoft Teams Comprehensive**: [`tests/manual/teams-comprehensive-test.md`](./tests/manual/teams-comprehensive-test.md) (HTML headings, inline styles, highlight, nested lists, checklists, quotes and callouts, code blocks, real tables, math, wikilinks, paragraph spacing).
 - **Mandatory Protocol for Impacted Code**:
   Whenever code affecting format conversion or clipboard output is modified (`src/converters/` or `src/utils/clipboard.ts`):
-  1. Identify which format(s) are impacted (Slack, Discord, WhatsApp, or Common).
+  1. Identify which format(s) are impacted (Slack, Discord, WhatsApp, Microsoft Teams, or Common).
   2. Present the specific, actionable test items from the corresponding manual test suite(s) to the user/tester in your response.
   3. Explain the expected visual and functional result in each target application.
 - **Fixture Lifecycle (No Persistent PoC Notes)**:

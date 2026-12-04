@@ -26,16 +26,16 @@ Format Convert Copy employs a complementary two-tier testing strategy to ensure 
 
 ### Tier 1: Automated Unit & Snapshot Tests
 - **Unit Tests (`tests/*.test.ts`)**:
-  - Test individual converters (`slack.ts`, `slackMobile.ts`, `discord.ts`, `whatsapp.ts`) against isolated markdown fragments.
+  - Test individual converters (`slack.ts`, `slackMobile.ts`, `discord.ts`, `whatsapp.ts`, `teams.ts`) against isolated markdown fragments.
   - Verify boundary conditions, HTML escaping, regex protections, and fallback mechanisms.
 - **Snapshot Tests (`tests/*Snapshot.test.ts`)**:
-  - Ingest the canonical manual test suites directly from `tests/manual/` and convert them through the respective format pipelines (Slack Quill Delta, Slack Mobile HTML, Discord, WhatsApp).
+  - Ingest the canonical manual test suites directly from `tests/manual/` and convert them through the respective format pipelines (Slack Quill Delta, Slack Mobile HTML, Discord, WhatsApp, Microsoft Teams HTML).
   - Snapshot assertions (`toMatchSnapshot()`) guarantee that any unintended change in converter output or formatting structure is caught instantly during local testing and GitHub Actions CI.
 
 ### Tier 2: Manual Cross-Platform Verification
-Obsidian plugins interact directly with operating system pasteboards and proprietary target app normalizers (such as Slack's Quill engine, Discord's markdown parser, or WhatsApp's text styling). Some rendering defects (e.g. mobile pasteboard collapsing consecutive empty lines, font column alignment, or touch interaction) can only be verified on physical devices or native client apps.
+Obsidian plugins interact directly with operating system pasteboards and proprietary target app normalizers (such as Slack's Quill engine, Discord's markdown parser, WhatsApp's text styling, or the Microsoft Teams rich-text editor). Some rendering defects (e.g. mobile pasteboard collapsing consecutive empty lines, font column alignment, or touch interaction) can only be verified on physical devices or native client apps.
 
-Before any significant release, run the end-to-end Slack and WhatsApp check described in [`release-verification.md`](./release-verification.md).
+Before any significant release, run the end-to-end Slack, WhatsApp, Discord, and Microsoft Teams check described in [`release-verification.md`](./release-verification.md).
 
 ---
 
@@ -61,6 +61,7 @@ All manual verification notes reside in `tests/manual/`. They are divided into t
   - [`tests/manual/slack-comprehensive-test.md`](../tests/manual/slack-comprehensive-test.md)
   - [`tests/manual/discord-comprehensive-test.md`](../tests/manual/discord-comprehensive-test.md)
   - [`tests/manual/whatsapp-comprehensive-test.md`](../tests/manual/whatsapp-comprehensive-test.md)
+  - [`tests/manual/teams-comprehensive-test.md`](../tests/manual/teams-comprehensive-test.md)
 
 ### 2. Edge-Cases Test Suites (`*-edge-cases.md`)
 - **Scope**: Subtle, complex, or visual interaction edge cases discovered during real-world usage and cross-platform verification.

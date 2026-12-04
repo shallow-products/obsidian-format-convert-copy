@@ -20,7 +20,7 @@ describe("FormatConvertPlugin core methods (#109)", () => {
 		);
 	});
 
-	it.each<FormatType>(["slack", "discord", "whatsapp", "raw"])(
+	it.each<FormatType>(["slack", "discord", "whatsapp", "teams", "raw"])(
 		"convertAndCopy successfully delegates for format %s",
 		async (format) => {
 			const plugin = new FormatConvertPlugin({} as any, {} as any);
@@ -36,21 +36,22 @@ describe("FormatConvertPlugin core methods (#109)", () => {
 });
 
 describe("FORMAT_DEFINITIONS registry metadata (#109)", () => {
-	it("contains exactly 4 format definitions", () => {
-		expect(FORMAT_DEFINITIONS).toHaveLength(4);
+	it("contains exactly 5 format definitions", () => {
+		expect(FORMAT_DEFINITIONS).toHaveLength(5);
 	});
 
 	it("has unique IDs and command IDs for backward compatibility", () => {
 		const ids = FORMAT_DEFINITIONS.map((def) => def.id);
 		const commandIds = FORMAT_DEFINITIONS.map((def) => def.commandId);
 
-		expect(new Set(ids).size).toBe(4);
-		expect(new Set(commandIds).size).toBe(4);
+		expect(new Set(ids).size).toBe(5);
+		expect(new Set(commandIds).size).toBe(5);
 
 		// Backward compatibility check for historical command IDs
 		expect(commandIds).toContain("convert-slack");
 		expect(commandIds).toContain("convert-discord");
 		expect(commandIds).toContain("convert-whatsapp");
+		expect(commandIds).toContain("convert-teams");
 		expect(commandIds).toContain("copy-raw-markdown");
 	});
 
@@ -67,7 +68,7 @@ describe("FORMAT_DEFINITIONS registry metadata (#109)", () => {
 });
 
 describe("populateFormatSubmenu and menu behaviors (#112)", () => {
-	it("populates 4 format items into Menu and invokes onSelect callback", () => {
+	it("populates 5 format items into Menu and invokes onSelect callback", () => {
 		const plugin = new FormatConvertPlugin({} as any, {} as any);
 		const onSelectSpy = vi.fn();
 		const items: any[] = [];
@@ -89,15 +90,15 @@ describe("populateFormatSubmenu and menu behaviors (#112)", () => {
 
 		plugin.populateFormatSubmenu(mockMenu as any, onSelectSpy);
 
-		expect(mockMenu.addItem).toHaveBeenCalledTimes(4);
-		expect(items).toHaveLength(4);
+		expect(mockMenu.addItem).toHaveBeenCalledTimes(5);
+		expect(items).toHaveLength(5);
 
 		// Trigger click on first item (slack)
 		items[0]._onClick();
 		expect(onSelectSpy).toHaveBeenCalledWith("slack");
 
 		// Trigger click on last item (raw)
-		items[3]._onClick();
+		items[4]._onClick();
 		expect(onSelectSpy).toHaveBeenCalledWith("raw");
 	});
 
@@ -123,7 +124,7 @@ describe("populateFormatSubmenu and menu behaviors (#112)", () => {
 		expect(mockItem.setTitle).toHaveBeenCalled();
 		expect(mockItem.setIcon).toHaveBeenCalledWith("copy");
 		expect(mockItem.setSubmenu).toHaveBeenCalled();
-		expect(submenu.addItem).toHaveBeenCalledTimes(4);
+		expect(submenu.addItem).toHaveBeenCalledTimes(5);
 	});
 
 	it("addFormatSelectionMenuItem falls back to FormatSelectModal when setSubmenu is not supported", () => {

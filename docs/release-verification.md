@@ -1,6 +1,6 @@
-# Release Verification Playbook (Slack, WhatsApp & Discord End-to-End)
+# Release Verification Playbook (Slack, WhatsApp, Discord & Microsoft Teams End-to-End)
 
-Unit and snapshot tests cannot prove that Slack, WhatsApp, and Discord accept what the plugin puts on the clipboard. This playbook describes the end-to-end check that must pass before a **significant release**. It extends [Tier 2 in the testing policy](./testing-policy.md).
+Unit and snapshot tests cannot prove that Slack, WhatsApp, Discord, and Microsoft Teams accept what the plugin puts on the clipboard. This playbook describes the end-to-end check that must pass before a **significant release**. It extends [Tier 2 in the testing policy](./testing-policy.md).
 
 ## 1. When to Run It
 
@@ -30,10 +30,11 @@ Docs-only, CI-only, and metadata-only releases do not need it.
 | Slack | A private test channel that only the tester can see |
 | WhatsApp | A group that contains only the tester |
 | Discord | A private test server and channel that only the tester can see |
+| Microsoft Teams | The desktop app, signed in, using the tester's own chat ("you" chat) that only the tester can see |
 | Plain-text editor | A new plain-text document (for example TextEdit in plain-text mode) used for the error case |
 | Test note | A temporary note in the vault root named `zz-format-convert-test` |
 
-Fixtures live in `tests/manual/`. Use `slack-comprehensive-test.md` for Slack, `whatsapp-comprehensive-test.md` for WhatsApp, and `discord-comprehensive-test.md` for Discord. Add `slack-edge-cases.md` when the change touches Slack-specific handling.
+Fixtures live in `tests/manual/`. Use `slack-comprehensive-test.md` for Slack, `whatsapp-comprehensive-test.md` for WhatsApp, `discord-comprehensive-test.md` for Discord, and `teams-comprehensive-test.md` for Microsoft Teams. Add `slack-edge-cases.md` when the change touches Slack-specific handling.
 
 ## 4. Procedure
 
@@ -68,7 +69,16 @@ Discord turns a pasted message longer than 2000 characters into a `message.txt` 
 
 Inline styling (bold, italic, underline, strikethrough, inline code, spoilers) renders live in the message box. Headings, lists, and quotes appear as Discord syntax until a message is sent, so check that the syntax text is correct.
 
-### 4.5 Plain-text fallback (error case)
+### 4.5 Microsoft Teams
+
+1. Switch the note to the Teams fixture (see 4.1) and run the Microsoft Teams copy command.
+2. Paste into the message box of the tester's own chat ("you" chat, visible only to the tester). **Do not send.**
+3. Move through the whole draft and check the checklist in section 5. The draft box shows only a few lines; moving the caret with the arrow keys scrolls it.
+4. Click inside the draft, select all, and delete. Confirm the box is empty and no message was posted.
+
+Table cell alignment (`text-align`) is not shown in the message box; this is expected.
+
+### 4.6 Plain-text fallback (error case)
 
 Some apps cannot read the rich clipboard formats the plugin writes. The plain-text fallback must stay readable.
 
@@ -77,7 +87,7 @@ Some apps cannot read the rich clipboard formats the plugin writes. The plain-te
 3. Check that the result is readable Slack-style text: `*bold*` headings, `•` bullets, backtick code and fenced code blocks, `>` quotes, `<url|title>` links. It must contain no HTML tags, no JSON, and no private-use marker characters.
 4. Close the document without saving.
 
-### 4.6 Cross-paste matrix
+### 4.7 Cross-paste matrix
 
 Users paste the output into apps it was not made for. The compact fixture [`docs/fixtures/cross-paste-smoke.md`](./fixtures/cross-paste-smoke.md) (about 430 characters, so it also fits Discord's 2000-character limit) covers headings, inline styles, links, lists, checklists, quotes, a code block, a table with an inline-code cell and CJK text, math, currency, snake_case, a wikilink alias, and an embed.
 
@@ -94,7 +104,7 @@ For each source below, copy the fixture with the matching command (nothing selec
 
 Slack's composer quirk: pasting raw Markdown that starts with `#` turns the draft into a heading, and the heading state stays after the draft is cleared, so later pastes look entirely bold. Switch to another channel and back to reset the composer, then continue.
 
-### 4.7 Clean up
+### 4.8 Clean up
 
 1. Close the note tab and delete `zz-format-convert-test.md`.
 2. Confirm the vault contains no leftover test files.
@@ -105,9 +115,11 @@ Slack's composer quirk: pasting raw Markdown that starts with `#` turns the draf
 
 **Discord**: `#`/`##`/`###` headings, H4 and below as bold, `__bold__` converted to `**`, underline as `__text__`, strikethrough, inline code, spoilers, links, 10-level list nesting, checklists with strikethrough on completed items, quotes and callouts, code blocks, tables in aligned monospace blocks including CJK text and **inline code inside table cells**, math protected in code, currency amounts left alone.
 
-**Plain-text fallback**: readable Slack-style text as described in 4.5.
+**Microsoft Teams**: H1-H4 as real headings, bold/italic/bold-italic, strikethrough, underline, highlight, inline code, links (including a bold link title, underscores, and balanced parentheses in URLs), snake_case left alone, HTML special characters as literal text, unsafe links as plain text, bullet lists to 4 levels including tab indentation, numbered lists with nested items, checklists with strikethrough on completed items, quotes and callouts (`[NOTE]`, `[WARNING]`, fold marker removed), code blocks with indentation, real tables including CJK text and inline code, math as code, currency amounts left alone, wikilink aliases and embeds, a blank line between paragraphs, horizontal rules.
 
-**Cross-paste**: every cell of the matrix in 4.6 is readable and free of HTML, JSON, and placeholder characters.
+**Plain-text fallback**: readable Slack-style text as described in 4.6.
+
+**Cross-paste**: every cell of the matrix in 4.7 is readable and free of HTML, JSON, and placeholder characters.
 
 **Slack**: headings as bold, bold/italic/underline/strikethrough, inline code, links, bullet lists to 5 levels for 2-space, 4-space, and tab indentation, numbered lists to 5 levels, checklists with strikethrough on completed items, quotes and callouts, code blocks, aligned tables including CJK text, math, balanced parentheses in URLs, blank-line handling.
 
@@ -115,7 +127,7 @@ Pass criteria: every item renders as described by the fixture and the draft cont
 
 ## 6. Safety Rules
 
-- Never send a message to Slack, WhatsApp, or Discord during this check. Paste, inspect, and clear only.
+- Never send a message to Slack, WhatsApp, Discord, or Microsoft Teams during this check. Paste, inspect, and clear only.
 - Use only the dedicated test channel and test group.
 - Never modify existing notes, plugins other than the one under test, or vault settings.
 - Do not record personal data (names, email addresses, local paths, workspace or vault names) in reports, issues, PRs, or commit messages. Describe locations generically, for example `<vault>`.
@@ -126,6 +138,7 @@ Pass criteria: every item renders as described by the fixture and the draft cont
 - Opening a note by URL (`obsidian://open?...`) is the quickest way to switch the active note.
 - Selecting all with the pointer outside the message box selects the whole page instead of the draft. Click into the draft before pressing select-all, and check the selection before pressing delete.
 - Read the clipboard once after copying to confirm plain-text output (WhatsApp, Discord) before pasting. An unexpectedly short clipboard usually means a selection was copied.
+- In Microsoft Teams, a transparent notification overlay can block clicks and scrolling near the message box and the send button. Click into the message box itself, then use the arrow keys to move through the draft and the keyboard to select all and delete.
 - A plain-text editor's close prompt for an unsaved scratch document can be answered with the discard option.
 
 ## 8. Report Template
@@ -134,10 +147,11 @@ Record the result in the release PR or issue, without personal data:
 
 ```
 Version under test: X.Y.Z-beta.N (confirmed from installed manifest.json)
-Fixtures: slack-comprehensive-test, whatsapp-comprehensive-test, discord-comprehensive-test, cross-paste-smoke [, slack-edge-cases]
+Fixtures: slack-comprehensive-test, whatsapp-comprehensive-test, discord-comprehensive-test, teams-comprehensive-test, cross-paste-smoke [, slack-edge-cases]
 WhatsApp: PASS / FAIL (details)
 Slack: PASS / FAIL (details)
 Discord: PASS / FAIL (details, number of chunks)
+Microsoft Teams: PASS / FAIL (details)
 Plain-text fallback: PASS / FAIL (details)
 Cross-paste matrix: PASS / FAIL per cell (details)
 Nothing was sent; drafts cleared; temporary note deleted.

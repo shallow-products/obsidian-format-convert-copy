@@ -5,7 +5,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/shallow-products/obsidian-format-convert-copy)](https://github.com/shallow-products/obsidian-format-convert-copy/releases/latest)
 [![Obsidian](https://img.shields.io/badge/Obsidian-Desktop%20%26%20Mobile-7C3AED.svg)](https://obsidian.md)
 
-**Format Convert Copy** is a lightning-fast Obsidian plugin that converts selected Markdown text or active notes into **Slack**, **Discord**, and **WhatsApp** formats—or copies clean raw Markdown—with a single tap or shortcut.
+**Format Convert Copy** is a lightning-fast Obsidian plugin that converts selected Markdown text or active notes into **Slack**, **Discord**, **WhatsApp**, and **Microsoft Teams** formats—or copies clean raw Markdown—with a single tap or shortcut.
 
 Designed from the ground up for seamless cross-platform usage across **Desktop (macOS, Windows, Linux)** and **Mobile (iOS, Android)**.
 
@@ -20,6 +20,7 @@ Designed from the ground up for seamless cross-platform usage across **Desktop (
   - **Slack**: Synthesizes Slack's internal Quill Delta format (`slack/texty`) on Desktop for native code blocks, 5-level nested lists, blockquotes, and formatting, with clean mrkdwn fallback for mobile.
   - **Discord**: Full Discord Markdown conversion (`**bold**`, `*italic*`, `__underline__`, `~~strike~~`, code fences).
   - **WhatsApp**: WhatsApp-specific formatting (`*bold*`, `_italic_`, `~strike~`, expanded link syntax).
+  - **Microsoft Teams**: Rich text (`text/html`) that Teams pastes natively: headings, nested lists, quotes, code blocks, real tables, highlights (`==text==`), and links.
   - **Raw Markdown**: Cleanly copy active note or selection without formatting modifications.
 - 📱 **Built for Mobile Ergonomics (iOS & Android)**:
   - **Mobile Navigation Bar**: Direct copy buttons or full format selection menu.
@@ -43,29 +44,29 @@ Designed from the ground up for seamless cross-platform usage across **Desktop (
 
 ## Syntax Conversion Comparison
 
-| Obsidian Syntax | Slack (Desktop: texty / Mobile: HTML) | Discord | WhatsApp |
-| :--- | :--- | :--- | :--- |
-| `**Bold**` / `__Bold__` | `*Bold*` / `<b>Bold</b>` | `**Bold**` | `*Bold*` |
-| `*Italic*` / `_Italic_` | `_Italic_` / `<i>Italic</i>` | `*Italic*` | `_Italic_` |
-| `~~Strikethrough~~` | `~Strikethrough~` / `<s>...</s>` | `~~Strikethrough~~` | `~Strikethrough~` |
-| `<u>Underline</u>` | Plain text / `<u>Underline</u>` | `__Underline__` (native underline) | Plain text (stripped) |
-| `# Heading` | `*Heading*` / `<b>Heading</b>` | `#..### Heading` (preserved) / `####..######` (bold fallback) | `*Heading*` (bold fallback) |
-| `1. Numbered List` | `1. Item` (5-level nested list) | `1. Item` | `1. Item` |
-| `- Bullet` / `* Bullet` | `• Bullet` / `<ul><li>` (5-level nested list) | `- Bullet` (deep nesting supported) | `- Bullet` (single level) |
-| `- [ ] Task` | `☐ Task` | `☐ Task` | `☐ Task` |
-| `- [x] Done` | `☑ Done` | `☑ ~~Done~~` (strikethrough) | `☑ Done` |
-| `` `Inline Code` `` | `` `code` `` / `<code>code</code>` | `` `code` `` | `` `code` `` |
-| ```` ```Code Block``` ```` | Native block (Desktop) / `<pre><code>` (Mobile) | Native code block (```` ``` ````) | Monospace block (```` ``` ````) |
-| `> Quote` | Native quote (Desktop) / `<blockquote>` (Mobile) | `> Quote` (native quote) | `> Quote` (native quote) |
-| `> [!NOTE] Callout` | Bold-titled quote (Desktop) / `<blockquote><b>` (Mobile) | `> **[NOTE]**` (or `> **[Title]**`) | `> *[NOTE]*` (or `> *[Title]*`) |
-| `[Title](url)` | `<url\|Title>` / `<a href="...">` | `[Title](url)` | `Title (url)` (auto-expanded) |
-| `[[Note\|Alias]]` | `Alias` | `Alias` | `Alias` |
-| `![[image.png\|300]]` | `[image: image.png]` | `[image: image.png]` | `[image: image.png]` |
-| `![[audio.mp3]]` | `[media: audio.mp3]` | `[media: audio.mp3]` | `[media: audio.mp3]` |
-| `![[file.pdf]]` | `[attachment: file.pdf]` | `[attachment: file.pdf]` | `[attachment: file.pdf]` |
-| `$$E = mc^2$$` | Protected code block | Protected code block | Protected code block |
-| `$x_1 * y_1$` | Protected inline code | Protected inline code | Protected inline code |
-| Markdown Tables | Monospace code block (auto-aligned)| Monospace code block (auto-aligned)| Monospace code block (auto-aligned)|
+| Obsidian Syntax | Slack (Desktop: texty / Mobile: HTML) | Discord | WhatsApp | Microsoft Teams (HTML) |
+| :--- | :--- | :--- | :--- | :--- |
+| `**Bold**` / `__Bold__` | `*Bold*` / `<b>Bold</b>` | `**Bold**` | `*Bold*` | `<b>Bold</b>` |
+| `*Italic*` / `_Italic_` | `_Italic_` / `<i>Italic</i>` | `*Italic*` | `_Italic_` | `<i>Italic</i>` |
+| `~~Strikethrough~~` | `~Strikethrough~` / `<s>...</s>` | `~~Strikethrough~~` | `~Strikethrough~` | `<del>Strikethrough</del>` |
+| `<u>Underline</u>` | Plain text / `<u>Underline</u>` | `__Underline__` (native underline) | Plain text (stripped) | `<u>Underline</u>` |
+| `# Heading` | `*Heading*` / `<b>Heading</b>` | `#..### Heading` (preserved) / `####..######` (bold fallback) | `*Heading*` (bold fallback) | `<h1>`..`<h6>` (native headings) |
+| `1. Numbered List` | `1. Item` (5-level nested list) | `1. Item` | `1. Item` | `<ol>` (nested list) |
+| `- Bullet` / `* Bullet` | `• Bullet` / `<ul><li>` (5-level nested list) | `- Bullet` (deep nesting supported) | `- Bullet` (single level) | `<ul>` (nested list) |
+| `- [ ] Task` | `☐ Task` | `☐ Task` | `☐ Task` | `☐ Task` |
+| `- [x] Done` | `☑ Done` | `☑ ~~Done~~` (strikethrough) | `☑ Done` | `☑ <del>Done</del>` (strikethrough) |
+| `` `Inline Code` `` | `` `code` `` / `<code>code</code>` | `` `code` `` | `` `code` `` | `<code>code</code>` |
+| ```` ```Code Block``` ```` | Native block (Desktop) / `<pre><code>` (Mobile) | Native code block (```` ``` ````) | Monospace block (```` ``` ````) | `<pre><code>` (native code block) |
+| `> Quote` | Native quote (Desktop) / `<blockquote>` (Mobile) | `> Quote` (native quote) | `> Quote` (native quote) | `<blockquote>` (native quote) |
+| `> [!NOTE] Callout` | Bold-titled quote (Desktop) / `<blockquote><b>` (Mobile) | `> **[NOTE]**` (or `> **[Title]**`) | `> *[NOTE]*` (or `> *[Title]*`) | `<blockquote><b>[NOTE]</b>` |
+| `[Title](url)` | `<url\|Title>` / `<a href="...">` | `[Title](url)` | `Title (url)` (auto-expanded) | `<a href="...">` |
+| `[[Note\|Alias]]` | `Alias` | `Alias` | `Alias` | `Alias` |
+| `![[image.png\|300]]` | `[image: image.png]` | `[image: image.png]` | `[image: image.png]` | `[image: image.png]` |
+| `![[audio.mp3]]` | `[media: audio.mp3]` | `[media: audio.mp3]` | `[media: audio.mp3]` | `[media: audio.mp3]` |
+| `![[file.pdf]]` | `[attachment: file.pdf]` | `[attachment: file.pdf]` | `[attachment: file.pdf]` | `[attachment: file.pdf]` |
+| `$$E = mc^2$$` | Protected code block | Protected code block | Protected code block | Protected code block |
+| `$x_1 * y_1$` | Protected inline code | Protected inline code | Protected inline code | Protected inline code |
+| Markdown Tables | Monospace code block (auto-aligned)| Monospace code block (auto-aligned)| Monospace code block (auto-aligned)| Native Teams table (`<table>`) |
 
 ---
 
@@ -74,7 +75,7 @@ Designed from the ground up for seamless cross-platform usage across **Desktop (
 ### 1. Navigation Bar / Ribbon Icons
 Click or tap the ribbon icon (left ribbon on desktop, navigation bar on mobile) to immediately convert and copy:
 - By default, only the **Format Selection Menu** (`copy`) icon is enabled, allowing you to choose any format on tap.
-- Individual direct copy buttons (Slack, Discord, WhatsApp, Markdown) can be enabled or customized in Settings.
+- Individual direct copy buttons (Slack, Discord, WhatsApp, Microsoft Teams, Markdown) can be enabled or customized in Settings.
 
 ### 2. Mobile Keyboard Toolbar (iOS / Android)
 Add Format Convert Copy commands to your Obsidian Mobile Toolbar under **Settings > Mobile > Manage toolbar options**:
@@ -83,18 +84,19 @@ Add Format Convert Copy commands to your Obsidian Mobile Toolbar under **Setting
 ### 3. File Explorer Menu (Long-Press / Right-Click)
 In the file tree, right-click (desktop) or long-press (mobile) any Markdown note to copy its contents:
 - By default, the **Format Selection Menu** is enabled in the file menu to choose any format.
-- Individual direct copy items (Slack, Discord, WhatsApp, Markdown) can be enabled in Settings.
+- Individual direct copy items (Slack, Discord, WhatsApp, Microsoft Teams, Markdown) can be enabled in Settings.
 
 ### 4. Desktop Editor Context Menu (Right-Click)
 Right-click inside the editor on desktop to convert and copy text:
 - By default, the **Format Selection Menu** is enabled to choose any format from a popup menu.
-- Individual direct format items (Slack, Discord, WhatsApp, Markdown) can be enabled in Settings.
+- Individual direct format items (Slack, Discord, WhatsApp, Microsoft Teams, Markdown) can be enabled in Settings.
 
 ### 5. Command Palette & Hotkeys
 Open the Command Palette (`Ctrl/Cmd + P`) and search for:
 - `Format Convert Copy: Convert and copy for Slack` (Japanese: `Slack形式に変換してコピー`)
 - `Format Convert Copy: Convert and copy for Discord` (Japanese: `Discord形式に変換してコピー`)
 - `Format Convert Copy: Convert and copy for WhatsApp` (Japanese: `WhatsApp形式に変換してコピー`)
+- `Format Convert Copy: Convert and copy for Microsoft Teams` (Japanese: `Microsoft Teams形式に変換してコピー`)
 - `Format Convert Copy: Copy as raw Markdown` (Japanese: `Markdown形式でコピー`)
 - `Format Convert Copy: Choose format and copy (Show menu)` (Japanese: `形式を選択してコピー`)
 
@@ -125,10 +127,10 @@ Open the Command Palette (`Ctrl/Cmd + P`) and search for:
 ## 日本語ガイド
 
 ### 概要
-**Format Convert Copy** は、Obsidianで作成したMarkdownノートや選択テキストを、**Slack・Discord・WhatsApp** の各チャットアプリに最適化された記法（または純粋なMarkdown）にワンタップで変換してクリップボードにコピーするプラグインです。
+**Format Convert Copy** は、Obsidianで作成したMarkdownノートや選択テキストを、**Slack・Discord・WhatsApp・Microsoft Teams** の各チャットアプリに最適化された記法（または純粋なMarkdown）にワンタップで変換してクリップボードにコピーするプラグインです。
 
 ### 主な特徴
-- **Slack・Discord・WhatsApp・Markdown** の4形式に対応
+- **Slack・Discord・WhatsApp・Microsoft Teams・Markdown** の5形式に対応
 - **多言語対応（i18n）**: Obsidianの言語設定に合わせて英語と日本語をシームレスに自動切り替え
 - **モバイル（iOS / Android）完全対応**: ナビゲーションバー、キーボード上部のモバイルツールバー、ファイル一覧の長押しメニューから快適に利用可能
 - **Markdown表（テーブル）の自動等幅化**: チャットアプリで崩れやすい表構文を等幅フォントのコードブロックに自動整形（日本語全角文字の幅も正確に考慮）
@@ -142,29 +144,29 @@ Open the Command Palette (`Ctrl/Cmd + P`) and search for:
 
 ObsidianのMarkdown記法が、コピー時に各アプリ向けにどのように変換されるかの一覧です。
 
-| 記法・要素 | Obsidian (元の記法) | Slack形式 (PC: texty / モバイル: HTML) | Discord形式 | WhatsApp形式 |
-| :--- | :--- | :--- | :--- | :--- |
-| **太字** | `**テキスト**` / `__テキスト__` | `*テキスト*` / `<b>テキスト</b>` | `**テキスト**` | `*テキスト*` |
-| **斜体** | `*テキスト*` / `_テキスト_` | `_テキスト_` / `<i>テキスト</i>` | `*テキスト*` | `_テキスト_` |
-| **打消し線** | `~~テキスト~~` | `~テキスト~` / `<s>テキスト</s>` | `~~テキスト~~` | `~テキスト~` |
-| **下線** | `<u>テキスト</u>` | 通常テキスト / `<u>テキスト</u>` | `__テキスト__`（Discord下線） | 通常テキスト（タグ除去） |
-| **見出し** | `# 見出し` | `*見出し*`（太字化） / `<b>` | `#..### 見出し`（維持） / `####..######`（太字化） | `*見出し*`（太字化） |
-| **番号付きリスト** | `1. 項目` | `1. 項目`（5階層ネスト連番） | `1. 項目` | `1. 項目` |
-| **箇条書き** | `- 項目` / `* 項目` | `• 項目` / `<ul><li>`（5階層ネスト） | `- 項目`（深層ネスト対応） | `- 項目`（単一階層） |
-| **未完了タスク** | `- [ ] タスク` | `☐ タスク` | `☐ タスク` | `☐ タスク` |
-| **完了タスク** | `- [x] 完了` | `☑ 完了` | `☑ ~~完了~~`（打消し線で強調） | `☑ 完了` |
-| **インラインコード** | `` `コード` `` | `` `コード` `` / `<code>コード</code>` | `` `コード` `` | `` `コード` `` |
-| **コードブロック** | ```` ```言語\nコード\n``` ```` | ネイティブ枠（PC: `slack/texty`） / `<pre><code>`（モバイル） | ネイティブコード枠（```` ``` ````） | 等幅コード枠（```` ``` ````） |
-| **引用** | `> 引用` | ネイティブ引用枠（PC） / `<blockquote>`（モバイル） | `> 引用` | `> 引用` |
-| **Callout** | `> [!NOTE] 内容` | 太字見出し付き引用枠（PC） / `<blockquote><b>`（モバイル） | `> **[NOTE]**`（または `> **[内容]**`） | `> *[NOTE]*`（または `> *[内容]*`） |
-| **Webリンク** | `[タイトル](URL)` | `<URL\|タイトル>` / `<a href="...">` | `[タイトル](URL)` | `タイトル (URL)`（URL自動展開） |
-| **Wikilink** | `[[ノート名\|別名]]` | `別名`（または `ノート名`） | `別名` | `別名` |
-| **画像埋め込み** | `![[image.png\|300]]` | `[image: image.png]` | `[image: image.png]` | `[image: image.png]` |
-| **メディア埋め込み**| `![[audio.mp3]]` | `[media: audio.mp3]` | `[media: audio.mp3]` | `[media: audio.mp3]` |
-| **添付ファイル** | `![[file.pdf]]` | `[attachment: file.pdf]` | `[attachment: file.pdf]` | `[attachment: file.pdf]` |
-| **数式（ブロック）** | `$$E = mc^2$$` | 等幅コードブロック保護 | 等幅コードブロック保護 | 等幅コードブロック保護 |
-| **数式（インライン）**| `$x_1 * y_1$` | インラインコード保護 | インラインコード保護 | インラインコード保護 |
-| **表（テーブル）** | Markdownテーブル | 等幅コードブロック（列幅自動整列） | 等幅コードブロック（列幅自動整列） | 等幅コードブロック（列幅自動整列） |
+| 記法・要素 | Obsidian (元の記法) | Slack形式 (PC: texty / モバイル: HTML) | Discord形式 | WhatsApp形式 | Microsoft Teams形式 (HTML) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **太字** | `**テキスト**` / `__テキスト__` | `*テキスト*` / `<b>テキスト</b>` | `**テキスト**` | `*テキスト*` | `<b>テキスト</b>` |
+| **斜体** | `*テキスト*` / `_テキスト_` | `_テキスト_` / `<i>テキスト</i>` | `*テキスト*` | `_テキスト_` | `<i>テキスト</i>` |
+| **打消し線** | `~~テキスト~~` | `~テキスト~` / `<s>テキスト</s>` | `~~テキスト~~` | `~テキスト~` | `<del>テキスト</del>` |
+| **下線** | `<u>テキスト</u>` | 通常テキスト / `<u>テキスト</u>` | `__テキスト__`（Discord下線） | 通常テキスト（タグ除去） | `<u>テキスト</u>` |
+| **見出し** | `# 見出し` | `*見出し*`（太字化） / `<b>` | `#..### 見出し`（維持） / `####..######`（太字化） | `*見出し*`（太字化） | `<h1>`〜`<h6>`（ネイティブ見出し） |
+| **番号付きリスト** | `1. 項目` | `1. 項目`（5階層ネスト連番） | `1. 項目` | `1. 項目` | `<ol>`（多段ネスト） |
+| **箇条書き** | `- 項目` / `* 項目` | `• 項目` / `<ul><li>`（5階層ネスト） | `- 項目`（深層ネスト対応） | `- 項目`（単一階層） | `<ul>`（多段ネスト） |
+| **未完了タスク** | `- [ ] タスク` | `☐ タスク` | `☐ タスク` | `☐ タスク` | `☐ タスク` |
+| **完了タスク** | `- [x] 完了` | `☑ 完了` | `☑ ~~完了~~`（打消し線で強調） | `☑ 完了` | `☑ <del>完了</del>`（打消し線） |
+| **インラインコード** | `` `コード` `` | `` `コード` `` / `<code>コード</code>` | `` `コード` `` | `` `コード` `` | `<code>コード</code>` |
+| **コードブロック** | ```` ```言語\nコード\n``` ```` | ネイティブ枠（PC: `slack/texty`） / `<pre><code>`（モバイル） | ネイティブコード枠（```` ``` ````） | 等幅コード枠（```` ``` ````） | `<pre><code>`（ネイティブコード枠） |
+| **引用** | `> 引用` | ネイティブ引用枠（PC） / `<blockquote>`（モバイル） | `> 引用` | `> 引用` | `<blockquote>`（ネイティブ引用枠） |
+| **Callout** | `> [!NOTE] 内容` | 太字見出し付き引用枠（PC） / `<blockquote><b>`（モバイル） | `> **[NOTE]**`（または `> **[内容]**`） | `> *[NOTE]*`（または `> *[内容]*`） | `<blockquote><b>[NOTE]</b>` |
+| **Webリンク** | `[タイトル](URL)` | `<URL\|タイトル>` / `<a href="...">` | `[タイトル](URL)` | `タイトル (URL)`（URL自動展開） | `<a href="...">` |
+| **Wikilink** | `[[ノート名\|別名]]` | `別名`（または `ノート名`） | `別名` | `別名` | `別名` |
+| **画像埋め込み** | `![[image.png\|300]]` | `[image: image.png]` | `[image: image.png]` | `[image: image.png]` | `[image: image.png]` |
+| **メディア埋め込み**| `![[audio.mp3]]` | `[media: audio.mp3]` | `[media: audio.mp3]` | `[media: audio.mp3]` | `[media: audio.mp3]` |
+| **添付ファイル** | `![[file.pdf]]` | `[attachment: file.pdf]` | `[attachment: file.pdf]` | `[attachment: file.pdf]` | `[attachment: file.pdf]` |
+| **数式（ブロック）** | `$$E = mc^2$$` | 等幅コードブロック保護 | 等幅コードブロック保護 | 等幅コードブロック保護 | 等幅コードブロック保護 |
+| **数式（インライン）**| `$x_1 * y_1$` | インラインコード保護 | インラインコード保護 | インラインコード保護 | インラインコード保護 |
+| **表（テーブル）** | Markdownテーブル | 等幅コードブロック（列幅自動整列） | 等幅コードブロック（列幅自動整列） | 等幅コードブロック（列幅自動整列） | Teamsネイティブの表（`<table>`） |
 
 #### 各形式ごとの詳細仕様
 - **Slack形式**:
@@ -181,6 +183,10 @@ ObsidianのMarkdown記法が、コピー時に各アプリ向けにどのよう�
   - **URLの自動展開**: WhatsAppはMarkdownのリンク記法 `[タイトル](URL)` を認識しないため、`タイトル (URL)` の形式に自動展開し、受信者がリンクをタップできるようにします。
   - **見出しの太字化**: WhatsAppには見出し記法（`#`）がないため、構造を崩さず強調できるよう `*見出し*` に変換します。
   - **箇条書きリスト**: WhatsAppの公式仕様に基づき、箇条書き（`- `）は単一階層のリストとして出力されます。
+- **Microsoft Teams形式**:
+  - **リッチテキスト（HTML）で出力**: Teamsの入力欄に貼り付けると、見出し・多段リスト・引用・コードブロック・リンクがそのまま再現されます。
+  - **表はTeamsの表として再現**: 等幅コードブロックではなく、Teamsネイティブの表として貼り付けられます。
+  - **Teamsが受け付けるタグを使用**: 打消し線は `<del>`、ハイライト（`==テキスト==`）は背景色で出力します（Teamsは `<s>` と `<mark>` を取り除くため）。
 - **Markdown形式（Raw）**:
   - フォーマット変換を行わず、Obsidianで編集中のMarkdown原文のまま素早くコピーします。
 - **全形式共通の安心機能**:
@@ -203,6 +209,7 @@ ObsidianのMarkdown記法が、コピー時に各アプリ向けにどのよう�
   - [Slack Comprehensive Test Suite](./tests/manual/slack-comprehensive-test.md): Full test fixture for Slack native Quill Delta format (headings, 5-level nested lists, tables, callouts, code blocks, task lists).
   - [Discord Comprehensive Test Suite](./tests/manual/discord-comprehensive-test.md): Full test fixture for Discord Markdown (native headings `#..###`, underline `__text__`, spoiler `||spoiler||`, task strikethroughs).
   - [WhatsApp Comprehensive Test Suite](./tests/manual/whatsapp-comprehensive-test.md): Full test fixture for WhatsApp syntax (`*bold*`, `_italic_`, `~strike~`, heading bolding, auto-expanded links `title (url)`).
+  - [Microsoft Teams Comprehensive Test Suite](./tests/manual/teams-comprehensive-test.md): Full test fixture for the Teams rich-text format (headings, nested lists, quotes, callouts, code blocks, real tables, highlights).
 
 ---
 

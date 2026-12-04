@@ -6,13 +6,14 @@ declare module "obsidian" {
 	}
 }
 
-export type FormatType = "slack" | "discord" | "whatsapp" | "raw";
+export type FormatType = "slack" | "discord" | "whatsapp" | "teams" | "raw";
 
 export interface FormatConvertSettings {
 	// Navigation bar / ribbon icons (direct copy & format menu)
 	showRibbonSlackIcon: boolean;
 	showRibbonDiscordIcon: boolean;
 	showRibbonWhatsAppIcon: boolean;
+	showRibbonTeamsIcon: boolean;
 	showRibbonRawIcon: boolean;
 	showRibbonMenuIcon: boolean;
 
@@ -20,6 +21,7 @@ export interface FormatConvertSettings {
 	showFileSlackItem: boolean;
 	showFileDiscordItem: boolean;
 	showFileWhatsAppItem: boolean;
+	showFileTeamsItem: boolean;
 	showFileRawItem: boolean;
 	showFileMenuItem: boolean;
 
@@ -27,6 +29,7 @@ export interface FormatConvertSettings {
 	showSlackInMenu: boolean;
 	showDiscordInMenu: boolean;
 	showWhatsAppInMenu: boolean;
+	showTeamsInMenu: boolean;
 	showRawInMenu: boolean;
 	showEditorMenuItem: boolean;
 
@@ -42,6 +45,7 @@ export const DEFAULT_SETTINGS: FormatConvertSettings = {
 	showRibbonSlackIcon: false,
 	showRibbonDiscordIcon: false,
 	showRibbonWhatsAppIcon: false,
+	showRibbonTeamsIcon: false,
 	showRibbonRawIcon: false,
 	showRibbonMenuIcon: true,
 
@@ -49,6 +53,7 @@ export const DEFAULT_SETTINGS: FormatConvertSettings = {
 	showFileSlackItem: false,
 	showFileDiscordItem: false,
 	showFileWhatsAppItem: false,
+	showFileTeamsItem: false,
 	showFileRawItem: false,
 	showFileMenuItem: true,
 
@@ -56,6 +61,7 @@ export const DEFAULT_SETTINGS: FormatConvertSettings = {
 	showSlackInMenu: false,
 	showDiscordInMenu: false,
 	showWhatsAppInMenu: false,
+	showTeamsInMenu: false,
 	showRawInMenu: false,
 	showEditorMenuItem: true,
 
@@ -114,6 +120,18 @@ export const FORMAT_DEFINITIONS: FormatDefinition[] = [
 			ribbon: "showRibbonWhatsAppIcon",
 			file: "showFileWhatsAppItem",
 			editor: "showWhatsAppInMenu",
+		},
+	},
+	{
+		id: "teams",
+		commandId: "convert-teams",
+		icon: "users",
+		actionKey: "actionCopyTeams",
+		cmdKey: "cmdTeams",
+		settings: {
+			ribbon: "showRibbonTeamsIcon",
+			file: "showFileTeamsItem",
+			editor: "showTeamsInMenu",
 		},
 	},
 	{

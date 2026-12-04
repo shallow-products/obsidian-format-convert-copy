@@ -93,7 +93,8 @@ export function extractCodeBlocks(
 	wrapBlock: (code: string, lang?: string) => string,
 	wrapInline: (code: string) => string,
 	wrapBlockMath?: (math: string) => string,
-	wrapInlineMath?: (math: string) => string
+	wrapInlineMath?: (math: string) => string,
+	wrapTable?: (tableLines: string[]) => string
 ): CodeExtraction {
 	const lines = source.split("\n");
 	const blocks: string[] = [];
@@ -252,7 +253,7 @@ export function extractCodeBlocks(
 	);
 
 	// 3. Extract and align table syntax (tables outside of code blocks)
-	const processedText = extractTables(intermediateText, blocks, wrapBlock, rawInline);
+	const processedText = extractTables(intermediateText, blocks, wrapBlock, rawInline, wrapTable);
 
 	return { text: processedText, blocks };
 }
@@ -488,13 +489,15 @@ export function formatAlignedTable(tableLines: string[]): string {
 
 /**
  * Detects Markdown table syntax and converts/stashes them
- * into aligned code block representations.
+ * into aligned code block representations, or into the output of wrapTable when given
+ * (for targets that render real tables). wrapTable receives the original table lines.
  */
 export function extractTables(
 	text: string,
 	blocks: string[],
 	wrapBlock: (code: string, lang?: string) => string,
-	rawInline?: Map<number, string>
+	rawInline?: Map<number, string>,
+	wrapTable?: (tableLines: string[]) => string
 ): string {
 	// Tables end up inside a code block, so inline code/math cells must show their original text
 	// instead of leaking the placeholder that was substituted earlier.
@@ -517,8 +520,8 @@ export function extractTables(
 				j++;
 			}
 
-			const alignedTable = formatAlignedTable(tableLines.map(restoreRaw));
-			blocks.push(wrapBlock(alignedTable));
+			const rawTableLines = tableLines.map(restoreRaw);
+			blocks.push(wrapTable ? wrapTable(rawTableLines) : wrapBlock(formatAlignedTable(rawTableLines)));
 			outputLines.push(`${CODE_MARK}${blocks.length - 1}${CODE_MARK}`);
 			i = j;
 			continue;

@@ -7,6 +7,7 @@ describe("DEFAULT_SETTINGS optimization (#106)", () => {
 		expect(DEFAULT_SETTINGS.showRibbonSlackIcon).toBe(false);
 		expect(DEFAULT_SETTINGS.showRibbonDiscordIcon).toBe(false);
 		expect(DEFAULT_SETTINGS.showRibbonWhatsAppIcon).toBe(false);
+		expect(DEFAULT_SETTINGS.showRibbonTeamsIcon).toBe(false);
 		expect(DEFAULT_SETTINGS.showRibbonRawIcon).toBe(false);
 	});
 
@@ -23,6 +24,7 @@ describe("DEFAULT_SETTINGS optimization (#106)", () => {
 		expect(DEFAULT_SETTINGS.showFileSlackItem).toBe(false);
 		expect(DEFAULT_SETTINGS.showFileDiscordItem).toBe(false);
 		expect(DEFAULT_SETTINGS.showFileWhatsAppItem).toBe(false);
+		expect(DEFAULT_SETTINGS.showFileTeamsItem).toBe(false);
 		expect(DEFAULT_SETTINGS.showFileRawItem).toBe(false);
 	});
 
@@ -31,6 +33,7 @@ describe("DEFAULT_SETTINGS optimization (#106)", () => {
 		expect(DEFAULT_SETTINGS.showSlackInMenu).toBe(false);
 		expect(DEFAULT_SETTINGS.showDiscordInMenu).toBe(false);
 		expect(DEFAULT_SETTINGS.showWhatsAppInMenu).toBe(false);
+		expect(DEFAULT_SETTINGS.showTeamsInMenu).toBe(false);
 		expect(DEFAULT_SETTINGS.showRawInMenu).toBe(false);
 	});
 });

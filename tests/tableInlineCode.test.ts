@@ -3,6 +3,7 @@ import { convertToDiscord } from "../src/converters/discord";
 import { convertToSlack, convertToSlackHtml } from "../src/converters/slack";
 import { convertToSlackMobileHtml } from "../src/converters/slackMobile";
 import { parseInlineToOps } from "../src/converters/slackTexty";
+import { convertToTeamsHtml } from "../src/converters/teams";
 import { convertToWhatsApp } from "../src/converters/whatsapp";
 
 const PRIVATE_USE = /[-]/;
@@ -15,6 +16,7 @@ describe("inline code and math inside table cells", () => {
 		["convertToSlackMobileHtml", convertToSlackMobileHtml],
 		["convertToDiscord", convertToDiscord],
 		["convertToWhatsApp", convertToWhatsApp],
+		["convertToTeamsHtml", convertToTeamsHtml],
 	];
 
 	for (const [name, convert] of converters) {
