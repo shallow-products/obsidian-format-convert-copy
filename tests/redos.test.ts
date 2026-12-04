@@ -4,6 +4,7 @@ import { convertToDiscord } from "../src/converters/discord";
 import { convertToSlack, convertToSlackHtml } from "../src/converters/slack";
 import { convertToSlackMobileHtml } from "../src/converters/slackMobile";
 import { convertToSlackTexty } from "../src/converters/slackTexty";
+import { convertToTeamsHtml, convertToTeamsPlain } from "../src/converters/teams";
 import { convertToWhatsApp } from "../src/converters/whatsapp";
 
 // A link target that never closes used to trigger exponential backtracking
@@ -27,6 +28,8 @@ describe("regex backtracking safety (ReDoS)", () => {
 		["convertToSlackTexty", convertToSlackTexty],
 		["convertToDiscord", convertToDiscord],
 		["convertToWhatsApp", convertToWhatsApp],
+		["convertToTeamsHtml", convertToTeamsHtml],
+		["convertToTeamsPlain", convertToTeamsPlain],
 	];
 
 	for (const [name, convert] of converters) {

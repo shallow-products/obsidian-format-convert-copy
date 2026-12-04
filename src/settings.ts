@@ -61,6 +61,11 @@ export class FormatConvertSettingTab extends PluginSettingTab {
 						control: { type: "toggle", key: "showRibbonWhatsAppIcon" },
 					},
 					{
+						name: t("settingsRibbonTeamsName"),
+						desc: t("settingsRibbonTeamsDesc", { area: ribbonAreaName }),
+						control: { type: "toggle", key: "showRibbonTeamsIcon" },
+					},
+					{
 						name: t("settingsRibbonRawName"),
 						desc: t("settingsRibbonRawDesc", { area: ribbonAreaName }),
 						control: { type: "toggle", key: "showRibbonRawIcon" },
@@ -92,6 +97,11 @@ export class FormatConvertSettingTab extends PluginSettingTab {
 						control: { type: "toggle", key: "showFileWhatsAppItem" },
 					},
 					{
+						name: t("settingsFileTeamsName"),
+						desc: t("settingsFileTeamsDesc"),
+						control: { type: "toggle", key: "showFileTeamsItem" },
+					},
+					{
 						name: t("settingsFileRawName"),
 						desc: t("settingsFileRawDesc"),
 						control: { type: "toggle", key: "showFileRawItem" },
@@ -119,6 +129,10 @@ export class FormatConvertSettingTab extends PluginSettingTab {
 					{
 						name: t("settingsEditorWhatsAppName"),
 						control: { type: "toggle", key: "showWhatsAppInMenu" },
+					},
+					{
+						name: t("settingsEditorTeamsName"),
+						control: { type: "toggle", key: "showTeamsInMenu" },
 					},
 					{
 						name: t("settingsEditorRawName"),
@@ -199,6 +213,7 @@ export class FormatConvertSettingTab extends PluginSettingTab {
 			{ name: t("settingsRibbonSlackName"), desc: t("settingsRibbonSlackDesc", { area: ribbonAreaName }), key: "showRibbonSlackIcon" },
 			{ name: t("settingsRibbonDiscordName"), desc: t("settingsRibbonDiscordDesc", { area: ribbonAreaName }), key: "showRibbonDiscordIcon" },
 			{ name: t("settingsRibbonWhatsAppName"), desc: t("settingsRibbonWhatsAppDesc", { area: ribbonAreaName }), key: "showRibbonWhatsAppIcon" },
+			{ name: t("settingsRibbonTeamsName"), desc: t("settingsRibbonTeamsDesc", { area: ribbonAreaName }), key: "showRibbonTeamsIcon" },
 			{ name: t("settingsRibbonRawName"), desc: t("settingsRibbonRawDesc", { area: ribbonAreaName }), key: "showRibbonRawIcon" },
 			{ name: t("settingsRibbonMenuName"), desc: t("settingsRibbonMenuDesc", { area: ribbonAreaName }), key: "showRibbonMenuIcon" },
 		];
@@ -219,6 +234,7 @@ export class FormatConvertSettingTab extends PluginSettingTab {
 			{ name: t("settingsFileSlackName"), desc: t("settingsFileSlackDesc"), key: "showFileSlackItem" },
 			{ name: t("settingsFileDiscordName"), desc: t("settingsFileDiscordDesc"), key: "showFileDiscordItem" },
 			{ name: t("settingsFileWhatsAppName"), desc: t("settingsFileWhatsAppDesc"), key: "showFileWhatsAppItem" },
+			{ name: t("settingsFileTeamsName"), desc: t("settingsFileTeamsDesc"), key: "showFileTeamsItem" },
 			{ name: t("settingsFileRawName"), desc: t("settingsFileRawDesc"), key: "showFileRawItem" },
 			{ name: t("settingsFileMenuName"), desc: t("settingsFileMenuDesc"), key: "showFileMenuItem" },
 		];
@@ -240,6 +256,7 @@ export class FormatConvertSettingTab extends PluginSettingTab {
 				{ name: t("settingsEditorSlackName"), key: "showSlackInMenu" },
 				{ name: t("settingsEditorDiscordName"), key: "showDiscordInMenu" },
 				{ name: t("settingsEditorWhatsAppName"), key: "showWhatsAppInMenu" },
+				{ name: t("settingsEditorTeamsName"), key: "showTeamsInMenu" },
 				{ name: t("settingsEditorRawName"), key: "showRawInMenu" },
 				{ name: t("settingsEditorMenuName"), desc: t("settingsEditorMenuDesc"), key: "showEditorMenuItem" },
 			];

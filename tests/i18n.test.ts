@@ -13,6 +13,7 @@ describe("i18n localization", () => {
 		expect(t("cmdSlack")).toBe("Convert and copy for Slack");
 		expect(t("cmdDiscord")).toBe("Convert and copy for Discord");
 		expect(t("cmdWhatsApp")).toBe("Convert and copy for WhatsApp");
+		expect(t("cmdTeams")).toBe("Convert and copy for Microsoft Teams");
 		expect(t("cmdRaw")).toBe("Copy as raw Markdown");
 		expect(t("cmdMenu")).toBe("Choose format and copy (Show menu)");
 		expect(t("noticeCopied", { format: "Slack" })).toBe("Copied for Slack");
@@ -35,6 +36,7 @@ describe("i18n localization", () => {
 		expect(t("cmdSlack")).toBe("Slack形式に変換してコピー");
 		expect(t("cmdDiscord")).toBe("Discord形式に変換してコピー");
 		expect(t("cmdWhatsApp")).toBe("WhatsApp形式に変換してコピー");
+		expect(t("cmdTeams")).toBe("Microsoft Teams形式に変換してコピー");
 		expect(t("cmdRaw")).toBe("Markdown形式でコピー");
 		expect(t("cmdMenu")).toBe("形式を選択してコピー");
 		expect(t("actionCopyRaw")).toBe("Markdown形式でコピー");

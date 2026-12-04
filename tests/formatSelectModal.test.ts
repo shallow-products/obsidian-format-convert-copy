@@ -6,7 +6,7 @@ describe("FormatSelectModal", () => {
 	it("returns all suggestions when query is empty", () => {
 		const modal = new FormatSelectModal({} as any, vi.fn());
 		const suggestions = modal.getSuggestions("");
-		expect(suggestions).toHaveLength(4);
+		expect(suggestions).toHaveLength(5);
 	});
 
 	it("filters suggestions by query case-insensitively", () => {

@@ -3,6 +3,7 @@ import { convertToDiscord } from "./discord";
 import { convertToSlack } from "./slack";
 import { convertToSlackMobileHtml } from "./slackMobile";
 import { convertToSlackTexty } from "./slackTexty";
+import { convertToTeamsHtml, convertToTeamsPlain } from "./teams";
 import { convertToWhatsApp } from "./whatsapp";
 import { FormatType } from "../types";
 
@@ -55,6 +56,12 @@ export function convertMarkdown(
 				text: convertToWhatsApp(content),
 				label: "WhatsApp",
 			};
+		case "teams":
+			return {
+				text: convertToTeamsPlain(content),
+				html: convertToTeamsHtml(content),
+				label: "Microsoft Teams",
+			};
 		case "raw":
 			return {
 				text: content,
@@ -67,4 +74,5 @@ export { convertToDiscord } from "./discord";
 export { convertToSlack, convertToSlackHtml } from "./slack";
 export { convertToSlackMobileHtml } from "./slackMobile";
 export { convertToSlackTexty } from "./slackTexty";
+export { convertToTeamsHtml, convertToTeamsPlain } from "./teams";
 export { convertToWhatsApp } from "./whatsapp";
