@@ -260,7 +260,7 @@ export interface TeamsHtmlOptions {
 	 * Use only markup that survives a paste into the Teams mobile app (verified on iOS, 2026-12).
 	 * The app keeps bold, italic, underline, strikethrough, and links, but drops heading sizes,
 	 * <hr>, blockquote styling, and backgrounds, flattens nested lists, and breaks tables into one
-	 * cell per line. So headings become bold paragraphs, and rules, quotes, lists, and tables are
+	 * cell per line. So headings become bold lines, and rules, quotes, lists, and tables are
 	 * spelled out with text symbols.
 	 */
 	mobile?: boolean;
@@ -315,7 +315,7 @@ export function convertToTeamsHtml(md: string, options: TeamsHtmlOptions = {}): 
 			const level = heading[1].length;
 			parts.push(
 				options.mobile
-					? `<p><b>${formatInlineTeamsHtml(heading[2])}</b></p>`
+					? `<div><b>${formatInlineTeamsHtml(heading[2])}</b></div>`
 					: `<h${level}>${formatInlineTeamsHtml(heading[2])}</h${level}>`
 			);
 			i++;
@@ -332,8 +332,10 @@ export function convertToTeamsHtml(md: string, options: TeamsHtmlOptions = {}): 
 				run.push(lines[i]);
 				i++;
 			}
-			// <div>, not <p>, so no empty paragraph is added before a following paragraph
-			parts.push(`<div>${formatListRun(run, (value) => formatInlineTeamsHtml(value)).join("<br>")}</div>`);
+			// One <div> per line: Teams mobile renumbers lines starting with "N." when they share a
+			// block (verified on iOS, 2026-12). <div>, not <p>, so no empty paragraph is added
+			// before a following paragraph.
+			parts.push(formatListRun(run, (value) => formatInlineTeamsHtml(value)).map((item) => `<div>${item}</div>`).join(""));
 		} else if (LIST_REGEX.test(line)) {
 			const parsed = parseListBlock(lines, i);
 			parts.push(parsed.html);

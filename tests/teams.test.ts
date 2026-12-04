@@ -79,11 +79,11 @@ describe("Teams format dispatch", () => {
 
 	it("renders lists as text bullets on mobile only", () => {
 		expect(convertMarkdown("- a", "teams", false).html).toBe("<ul><li>a</li></ul>");
-		expect(convertMarkdown("- a", "teams", true).html).toBe("<div>• a</div>");
+		expect(convertMarkdown("- a\n- b", "teams", true).html).toBe("<div>• a</div><div>• b</div>");
 	});
 
 	it("spells out headings, rules, quotes, and tables on mobile", () => {
-		expect(convertToTeamsHtml("## T", { mobile: true })).toBe("<p><b>T</b></p>");
+		expect(convertToTeamsHtml("## T\nbody", { mobile: true })).toBe("<div><b>T</b></div><p>body</p>");
 		expect(convertToTeamsHtml("---", { mobile: true })).toBe("<div>──────────</div>");
 		expect(convertToTeamsHtml("> a\n> **b**", { mobile: true })).toBe("<div>│ a<br>│ <b>b</b></div>");
 		expect(convertToTeamsHtml("| A | B |\n| --- | --- |\n| `x` | $y$ |", { mobile: true })).toBe(
@@ -94,7 +94,7 @@ describe("Teams format dispatch", () => {
 	it("renders text lists with nesting, numbers, and tasks", () => {
 		const md = "- **a**\n  - b\n    - c\n1. one\n   - x\n- [ ] todo\n- [x] done\n\nafter";
 		expect(convertToTeamsHtml(md, { mobile: true })).toBe(
-			"<div>• <b>a</b><br>\u3000◦ b<br>\u3000\u3000▸ c<br>1.\u00A0one<br>\u3000◦ x<br>☐ todo<br>☑ <del>done</del></div><p>after</p>"
+			"<div>• <b>a</b></div><div>\u3000◦ b</div><div>\u3000\u3000▸ c</div><div>1.\u00A0one</div><div>\u3000◦ x</div><div>☐ todo</div><div>☑ <del>done</del></div><p>after</p>"
 		);
 	});
 
