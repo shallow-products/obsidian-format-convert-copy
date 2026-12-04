@@ -20,7 +20,7 @@ Designed from the ground up for seamless cross-platform usage across **Desktop (
   - **Slack**: Synthesizes Slack's internal Quill Delta format (`slack/texty`) on Desktop for native code blocks, 5-level nested lists, blockquotes, and formatting, with clean mrkdwn fallback for mobile.
   - **Discord**: Full Discord Markdown conversion (`**bold**`, `*italic*`, `__underline__`, `~~strike~~`, code fences).
   - **WhatsApp**: WhatsApp-specific formatting (`*bold*`, `_italic_`, `~strike~`, expanded link syntax).
-  - **Microsoft Teams**: Rich text (`text/html`) that Teams pastes natively: headings, nested lists, quotes, code blocks, real tables, highlights (`==text==`), and links.
+  - **Microsoft Teams**: Rich text (`text/html`) that Teams pastes natively: headings, nested lists, quotes, code blocks, real tables, highlights (`==text==`), and links. On mobile, the HTML is copied as rendered rich text so the Teams mobile app keeps bold, italic, strikethrough, underline, and links. Apps that read only plain text get text without Markdown markers that uses readable symbols instead (`【Heading】`, `•` bullets, `☐`/`☑`, `title (url)`, one line per table row).
   - **Raw Markdown**: Cleanly copy active note or selection without formatting modifications.
 - 📱 **Built for Mobile Ergonomics (iOS & Android)**:
   - **Mobile Navigation Bar**: Direct copy buttons or full format selection menu.

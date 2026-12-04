@@ -4,6 +4,8 @@ This note contains a complete collection of Markdown syntaxes and edge cases for
 
 The Teams format writes rich `text/html` to the clipboard. Paste it into the Teams message box and check that each item renders as described in parentheses.
 
+On mobile, the plugin copies rendered rich text: the Teams mobile app keeps bold, italic, strikethrough, underline, and links (highlight is dropped). When the Teams mobile app gets only the plain text (for example, copied on a desktop through a shared clipboard), formatting markers are removed: check that no Markdown markers remain and that the structure stays readable (`【Heading】`, `•` bullets, `☐`/`☑`, `│` quotes, `title (url)` links, one line per table row).
+
 Testers may copy the contents of this file or place this note anywhere in their Obsidian vault.
 
 ---

@@ -12,6 +12,8 @@ export interface ConvertedResult {
 	html?: string;
 	label: string;
 	customMimeTypes?: Record<string, string>;
+	/** Copy the HTML through a rendered selection on mobile (see CopyOptions in utils/clipboard). */
+	renderedSelectionOnMobile?: boolean;
 }
 
 /**
@@ -57,10 +59,13 @@ export function convertMarkdown(
 				label: "WhatsApp",
 			};
 		case "teams":
+			// The paste target picks the format. The Teams mobile app ignores text/html but reads the
+			// native rich text that a rendered-selection copy writes; plain text is the last fallback.
 			return {
 				text: convertToTeamsPlain(content),
 				html: convertToTeamsHtml(content),
 				label: "Microsoft Teams",
+				renderedSelectionOnMobile: true,
 			};
 		case "raw":
 			return {

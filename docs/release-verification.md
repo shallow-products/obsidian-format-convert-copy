@@ -78,6 +78,8 @@ Inline styling (bold, italic, underline, strikethrough, inline code, spoilers) r
 
 Table cell alignment (`text-align`) is not shown in the message box; this is expected.
 
+When the change touches mobile Teams output, also copy the fixture with the Microsoft Teams command in Obsidian on the phone and paste it into the Teams mobile app's own chat (do not send). Check that bold, italic, strikethrough, underline, and links keep their formatting (highlight is dropped by the mobile app). For the plain-text fallback, copy on the desktop and paste through a shared clipboard: the mobile app then pastes plain text, so check that no Markdown markers (`**`, `~~`, `==`, `` ` ``, `#`, `>`) remain, headings read as `【...】`, lists nest with `•`/`◦`/`▪`/`▫`, links read as `title (url)`, code keeps its indentation, and each table row is one `• Header: value / ...` line.
+
 ### 4.6 Plain-text fallback (error case)
 
 Some apps cannot read the rich clipboard formats the plugin writes. The plain-text fallback must stay readable.

@@ -44,7 +44,8 @@ Format Convert Copy strictly supports both Desktop (macOS, Windows, Linux) and M
   - **Semantic HTML (`text/html`)**: Primary clipboard format on all platforms. Teams keeps `<h1>`-`<h6>`, `<b>`, `<i>`, `<u>`, `<del>`, `<code>`, `<a>`, nested `<ul>`/`<ol>`, `<blockquote>`, `<pre><code>`, `<table>`, `<hr>`, and inline `background-color`.
   - Teams drops `<s>`, `<mark>`, `<sub>`/`<sup>`, and `<input type="checkbox">`: use `<del>` for strikethrough, `background-color` for `==highlight==`, and `☐`/`☑` for task lists.
   - Tables render as real HTML tables; `<p>` has no margins, so blank lines between paragraphs become `<p>&nbsp;</p>`.
-  - **Plain Text Fallback**: Markdown with wikilinks, embeds, callouts, and checkboxes resolved.
+  - **Mobile Rendered-Selection Copy**: The Teams mobile app ignores the `text/html` that `ClipboardItem` writes but reads the native rich text (attributed string / RTF) that the OS writes when a rendered selection is copied. On mobile, the Teams HTML is rendered off-screen, selected, and copied with `execCommand("copy")` (`renderedSelectionOnMobile`), falling back to `ClipboardItem` and then plain text.
+  - **Plain Text Fallback (`text/plain`, all platforms)**: Written next to the HTML; the paste target picks one. Markdown markers never render in Teams mobile, so the plain text drops all markers: headings `【...】`, bullets `•`/`◦`/`▪`/`▫` with full-width-space indentation, `☐`/`☑`, quotes `│ `, links `title (url)`, code and math verbatim, tables as one `• Header: value / ...` line per row.
 
 ---
 

@@ -3,7 +3,7 @@ import { convertMarkdown } from "./converters";
 import { convertToSlackTexty } from "./converters/slackTexty";
 import { FormatConvertSettingTab } from "./settings";
 import { DEFAULT_SETTINGS, EmptySelectionBehavior, FormatConvertSettings, FormatType, FORMAT_DEFINITIONS, getFormatItems } from "./types";
-import { copyToClipboard } from "./utils/clipboard";
+import { CopyOptions, copyToClipboard } from "./utils/clipboard";
 import { FormatSelectModal } from "./ui/formatSelectModal";
 import { t } from "./i18n";
 
@@ -250,16 +250,19 @@ export default class FormatConvertPlugin extends Plugin {
 
 	async convertAndCopy(text: string, type: FormatType): Promise<boolean> {
 		const result = convertMarkdown(text, type);
-		return this.copyResult(result.text, result.label, result.html, result.customMimeTypes);
+		return this.copyResult(result.text, result.label, result.html, result.customMimeTypes, {
+			renderedSelectionOnMobile: result.renderedSelectionOnMobile,
+		});
 	}
 
 	async copyResult(
 		text: string,
 		label: string,
 		html?: string,
-		customMimeTypes?: Record<string, string>
+		customMimeTypes?: Record<string, string>,
+		options?: CopyOptions
 	): Promise<boolean> {
-		return copyToClipboard(text, label, html, this.settings.showNotification, customMimeTypes);
+		return copyToClipboard(text, label, html, this.settings.showNotification, customMimeTypes, options);
 	}
 
 	getTargetText(editor?: Editor | null): string {

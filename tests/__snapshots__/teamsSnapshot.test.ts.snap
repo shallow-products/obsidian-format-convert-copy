@@ -1,7 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Microsoft Teams Format Automated Testing & Snapshot > converts tests/manual/teams-comprehensive-test.md to Teams HTML and matches snapshot 1`] = `
-"<h1>Comprehensive Manual Test Suite: Microsoft Teams Format</h1><p>This note contains a complete collection of Markdown syntaxes and edge cases for manually testing the <b>Format Convert: Copy for Microsoft Teams</b> feature.</p><p>&nbsp;</p><p>The Teams format writes rich <code>text/html</code> to the clipboard. Paste it into the Teams message box and check that each item renders as described in parentheses.</p><p>&nbsp;</p><p>Testers may copy the contents of this file or place this note anywhere in their Obsidian vault.</p><hr><h1>Heading 1 (Must render as the largest heading)</h1><h2>Heading 2 (Must render as a bold heading)</h2><h3>Heading 3 (Must render as a smaller bold heading)</h3><h4>Heading 4 (Must render as a small bold heading)</h4><hr><h2>1. Inline Formatting</h2><ul><li><b>Bold</b>: <b>Double asterisk bold</b> and <b>double underscore bold</b> (must render bold)</li><li><i>Italic</i>: <i>Asterisk italic</i> and <i>underscore italic</i> (must render italic)</li><li><b><i>Bold italic</i></b>: <b><i>Triple asterisk</i></b> (must render bold and italic)</li><li><del>Strikethrough</del>: <del>Double tilde strike</del> (must render with a line through it)</li><li><u>Underline</u>: <u>Underlined HTML text</u> (must render underlined)</li><li><span style="background-color:#fff100">Highlight</span>: <span style="background-color:#fff100">Highlighted text</span> (must render with a highlight background)</li><li><code>Inline Code</code>: <code>const status = &quot;ok&quot;;</code> (must render as inline code)</li><li>Hyperlink: <a href="https://example.com">Example Site</a> (must render as a clickable link titled <code>Example Site</code>)</li><li>Formatted link title: <a href="https://example.com/docs"><b>Bold link</b></a> (must render as a bold clickable link)</li><li>Underscore in URL: <a href="https://example.com/api_v1_endpoint">API Documentation</a> (link target must keep its underscores)</li><li>Balanced parentheses in URL: <a href="https://example.com/wiki/Item_(term)">Wiki Page</a> (link target must end with <code>(term)</code>)</li><li>Snake_case text: <code>order_id_code</code> or unquoted user_account_id and intra-word config__value__name (must not italicize or bold)</li><li>HTML special characters: 1 &lt; 2 &amp;&amp; 3 &gt; 2 (must render as literal text)</li><li>Unsafe link: Click me (must render as plain text <code>Click me</code> without a link)</li></ul><hr><h2>2. Lists</h2><ul><li>Level 1 bullet item A<ul><li>Level 2 nested item B<ul><li>Level 3 nested item C<ul><li>Level 4 nested item D</li></ul></li></ul></li></ul></li><li>Level 1 bullet item E</li></ul><ol><li>Step 1<ol><li>Substep 1-1</li><li>Substep 1-2</li></ol></li><li>Step 2<ul><li>Mixed bullet under a numbered item</li></ul></li></ol><ul><li>Tab-indented parent<ul><li>Tab-indented child (must nest one level)</li></ul></li></ul><hr><h2>3. Checklists / Task Lists</h2><ul><li>☐ Incomplete task item (must render as <code>☐ Incomplete task item</code>)</li><li>☑ <del>Completed task item (must render as <code>☑</code> followed by struck-through text)</del></li><li>☐ Task with <b>bold</b> and <code>code</code><ul><li>☐ Nested subtask (must nest under the previous task)</li></ul></li></ul><hr><h2>4. Blockquotes &amp; Obsidian Callouts</h2><blockquote>Standard quote line one.<br>Standard quote line two (must stay in the same quote block on a new line).</blockquote><blockquote><b>[NOTE]</b> Release Update<br>Obsidian Callout syntax with title.<br>Must render as a quote that starts with bold <code>[NOTE]</code> and the title.</blockquote><blockquote><b>[WARNING]</b><br>Warning callout without title (must start with bold <code>[WARNING]</code>).</blockquote><blockquote><b>[TIP]</b> Foldable callout<br>The fold marker must not appear in the output.</blockquote><hr><h2>5. Code Blocks</h2><pre><code>def greet(name: str) -&gt; str:
+"<h1>Comprehensive Manual Test Suite: Microsoft Teams Format</h1><p>This note contains a complete collection of Markdown syntaxes and edge cases for manually testing the <b>Format Convert: Copy for Microsoft Teams</b> feature.</p><p>&nbsp;</p><p>The Teams format writes rich <code>text/html</code> to the clipboard. Paste it into the Teams message box and check that each item renders as described in parentheses.</p><p>&nbsp;</p><p>On mobile, the plugin copies rendered rich text: the Teams mobile app keeps bold, italic, strikethrough, underline, and links (highlight is dropped). When the Teams mobile app gets only the plain text (for example, copied on a desktop through a shared clipboard), formatting markers are removed: check that no Markdown markers remain and that the structure stays readable (<code>【Heading】</code>, <code>•</code> bullets, <code>☐</code>/<code>☑</code>, <code>│</code> quotes, <code>title (url)</code> links, one line per table row).</p><p>&nbsp;</p><p>Testers may copy the contents of this file or place this note anywhere in their Obsidian vault.</p><hr><h1>Heading 1 (Must render as the largest heading)</h1><h2>Heading 2 (Must render as a bold heading)</h2><h3>Heading 3 (Must render as a smaller bold heading)</h3><h4>Heading 4 (Must render as a small bold heading)</h4><hr><h2>1. Inline Formatting</h2><ul><li><b>Bold</b>: <b>Double asterisk bold</b> and <b>double underscore bold</b> (must render bold)</li><li><i>Italic</i>: <i>Asterisk italic</i> and <i>underscore italic</i> (must render italic)</li><li><b><i>Bold italic</i></b>: <b><i>Triple asterisk</i></b> (must render bold and italic)</li><li><del>Strikethrough</del>: <del>Double tilde strike</del> (must render with a line through it)</li><li><u>Underline</u>: <u>Underlined HTML text</u> (must render underlined)</li><li><span style="background-color:#fff100">Highlight</span>: <span style="background-color:#fff100">Highlighted text</span> (must render with a highlight background)</li><li><code>Inline Code</code>: <code>const status = &quot;ok&quot;;</code> (must render as inline code)</li><li>Hyperlink: <a href="https://example.com">Example Site</a> (must render as a clickable link titled <code>Example Site</code>)</li><li>Formatted link title: <a href="https://example.com/docs"><b>Bold link</b></a> (must render as a bold clickable link)</li><li>Underscore in URL: <a href="https://example.com/api_v1_endpoint">API Documentation</a> (link target must keep its underscores)</li><li>Balanced parentheses in URL: <a href="https://example.com/wiki/Item_(term)">Wiki Page</a> (link target must end with <code>(term)</code>)</li><li>Snake_case text: <code>order_id_code</code> or unquoted user_account_id and intra-word config__value__name (must not italicize or bold)</li><li>HTML special characters: 1 &lt; 2 &amp;&amp; 3 &gt; 2 (must render as literal text)</li><li>Unsafe link: Click me (must render as plain text <code>Click me</code> without a link)</li></ul><hr><h2>2. Lists</h2><ul><li>Level 1 bullet item A<ul><li>Level 2 nested item B<ul><li>Level 3 nested item C<ul><li>Level 4 nested item D</li></ul></li></ul></li></ul></li><li>Level 1 bullet item E</li></ul><ol><li>Step 1<ol><li>Substep 1-1</li><li>Substep 1-2</li></ol></li><li>Step 2<ul><li>Mixed bullet under a numbered item</li></ul></li></ol><ul><li>Tab-indented parent<ul><li>Tab-indented child (must nest one level)</li></ul></li></ul><hr><h2>3. Checklists / Task Lists</h2><ul><li>☐ Incomplete task item (must render as <code>☐ Incomplete task item</code>)</li><li>☑ <del>Completed task item (must render as <code>☑</code> followed by struck-through text)</del></li><li>☐ Task with <b>bold</b> and <code>code</code><ul><li>☐ Nested subtask (must nest under the previous task)</li></ul></li></ul><hr><h2>4. Blockquotes &amp; Obsidian Callouts</h2><blockquote>Standard quote line one.<br>Standard quote line two (must stay in the same quote block on a new line).</blockquote><blockquote><b>[NOTE]</b> Release Update<br>Obsidian Callout syntax with title.<br>Must render as a quote that starts with bold <code>[NOTE]</code> and the title.</blockquote><blockquote><b>[WARNING]</b><br>Warning callout without title (must start with bold <code>[WARNING]</code>).</blockquote><blockquote><b>[TIP]</b> Foldable callout<br>The fold marker must not appear in the output.</blockquote><hr><h2>5. Code Blocks</h2><pre><code>def greet(name: str) -&gt; str:
     &quot;&quot;&quot;Indentation must be preserved.&quot;&quot;&quot;
     return f&quot;Hello, {name}!&quot;
 
@@ -11,131 +11,125 @@ A = \\pi r^2
 $$</code></pre><ul><li>Wikilink alias: Team Standup (must render as <code>Team Standup</code>)</li><li>Plain wikilink: Project Plan (must render as <code>Project Plan</code>)</li><li>Embedded attachment: [attachment: receipt.pdf] (must render as <code>[attachment: receipt.pdf]</code>)</li><li>Embedded image: [image: diagram.png] (must render as <code>[image: diagram.png]</code>)</li></ul><hr><h2>8. Paragraphs &amp; Horizontal Rules</h2><p>First paragraph line.<br>Second line of the same paragraph (must appear on its own line).</p><p>&nbsp;</p><p>Separate paragraph after a blank line.</p><hr><p>Text after a horizontal rule (a divider line must appear above).</p>"
 `;
 
-exports[`Microsoft Teams Format Automated Testing & Snapshot > produces a readable plain-text fallback without HTML 1`] = `
-"# Comprehensive Manual Test Suite: Microsoft Teams Format
+exports[`Microsoft Teams Format Automated Testing & Snapshot > produces a marker-free plain-text fallback without HTML 1`] = `
+"【Comprehensive Manual Test Suite: Microsoft Teams Format】
 
-This note contains a complete collection of Markdown syntaxes and edge cases for manually testing the **Format Convert: Copy for Microsoft Teams** feature.
+This note contains a complete collection of Markdown syntaxes and edge cases for manually testing the Format Convert: Copy for Microsoft Teams feature.
 
-The Teams format writes rich \`text/html\` to the clipboard. Paste it into the Teams message box and check that each item renders as described in parentheses.
+The Teams format writes rich text/html to the clipboard. Paste it into the Teams message box and check that each item renders as described in parentheses.
+
+On mobile, the plugin copies rendered rich text: the Teams mobile app keeps bold, italic, strikethrough, underline, and links (highlight is dropped). When the Teams mobile app gets only the plain text (for example, copied on a desktop through a shared clipboard), formatting markers are removed: check that no Markdown markers remain and that the structure stays readable (【Heading】, • bullets, ☐/☑, │ quotes, title (url) links, one line per table row).
 
 Testers may copy the contents of this file or place this note anywhere in their Obsidian vault.
 
----
+──────────
 
-# Heading 1 (Must render as the largest heading)
-## Heading 2 (Must render as a bold heading)
-### Heading 3 (Must render as a smaller bold heading)
-#### Heading 4 (Must render as a small bold heading)
+【Heading 1 (Must render as the largest heading)】
+【Heading 2 (Must render as a bold heading)】
+【Heading 3 (Must render as a smaller bold heading)】
+【Heading 4 (Must render as a small bold heading)】
 
----
+──────────
 
-## 1. Inline Formatting
-- **Bold**: **Double asterisk bold** and __double underscore bold__ (must render bold)
-- *Italic*: *Asterisk italic* and _underscore italic_ (must render italic)
-- ***Bold italic***: ***Triple asterisk*** (must render bold and italic)
-- ~~Strikethrough~~: ~~Double tilde strike~~ (must render with a line through it)
-- <u>Underline</u>: <u>Underlined HTML text</u> (must render underlined)
-- ==Highlight==: ==Highlighted text== (must render with a highlight background)
-- \`Inline Code\`: \`const status = "ok";\` (must render as inline code)
-- Hyperlink: [Example Site](https://example.com) (must render as a clickable link titled \`Example Site\`)
-- Formatted link title: [**Bold link**](https://example.com/docs) (must render as a bold clickable link)
-- Underscore in URL: [API Documentation](https://example.com/api_v1_endpoint) (link target must keep its underscores)
-- Balanced parentheses in URL: [Wiki Page](https://example.com/wiki/Item_(term)) (link target must end with \`(term)\`)
-- Snake_case text: \`order_id_code\` or unquoted user_account_id and intra-word config__value__name (must not italicize or bold)
-- HTML special characters: 1 < 2 && 3 > 2 (must render as literal text)
-- Unsafe link: [Click me](javascript:alert(1)) (must render as plain text \`Click me\` without a link)
+【1. Inline Formatting】
+• Bold: Double asterisk bold and double underscore bold (must render bold)
+• Italic: Asterisk italic and underscore italic (must render italic)
+• Bold italic: Triple asterisk (must render bold and italic)
+• Strikethrough: Double tilde strike (must render with a line through it)
+• Underline: Underlined HTML text (must render underlined)
+• Highlight: Highlighted text (must render with a highlight background)
+• Inline Code: const status = "ok"; (must render as inline code)
+• Hyperlink: Example Site (https://example.com) (must render as a clickable link titled Example Site)
+• Formatted link title: Bold link (https://example.com/docs) (must render as a bold clickable link)
+• Underscore in URL: API Documentation (https://example.com/api_v1_endpoint) (link target must keep its underscores)
+• Balanced parentheses in URL: Wiki Page (https://example.com/wiki/Item_(term)) (link target must end with (term))
+• Snake_case text: order_id_code or unquoted user_account_id and intra-word config__value__name (must not italicize or bold)
+• HTML special characters: 1 < 2 && 3 > 2 (must render as literal text)
+• Unsafe link: Click me (must render as plain text Click me without a link)
 
----
+──────────
 
-## 2. Lists
-- Level 1 bullet item A
-  - Level 2 nested item B
-    - Level 3 nested item C
-      - Level 4 nested item D
-- Level 1 bullet item E
+【2. Lists】
+• Level 1 bullet item A
+　◦ Level 2 nested item B
+　　▪ Level 3 nested item C
+　　　▫ Level 4 nested item D
+• Level 1 bullet item E
 
 1. Step 1
-   1. Substep 1-1
-   2. Substep 1-2
+　1. Substep 1-1
+　2. Substep 1-2
 2. Step 2
-   - Mixed bullet under a numbered item
+　◦ Mixed bullet under a numbered item
 
-- Tab-indented parent
-	- Tab-indented child (must nest one level)
+• Tab-indented parent
+　◦ Tab-indented child (must nest one level)
 
----
+──────────
 
-## 3. Checklists / Task Lists
-- ☐ Incomplete task item (must render as \`☐ Incomplete task item\`)
-- ☑ Completed task item (must render as \`☑\` followed by struck-through text)
-- ☐ Task with **bold** and \`code\`
-  - ☐ Nested subtask (must nest under the previous task)
+【3. Checklists / Task Lists】
+☐ Incomplete task item (must render as ☐ Incomplete task item)
+☑ Completed task item (must render as ☑ followed by struck-through text)
+☐ Task with bold and code
+　☐ Nested subtask (must nest under the previous task)
 
----
+──────────
 
-## 4. Blockquotes & Obsidian Callouts
-> Standard quote line one.
-> Standard quote line two (must stay in the same quote block on a new line).
+【4. Blockquotes & Obsidian Callouts】
+│ Standard quote line one.
+│ Standard quote line two (must stay in the same quote block on a new line).
 
-> **[NOTE]** Release Update
-> Obsidian Callout syntax with title.
-> Must render as a quote that starts with bold \`[NOTE]\` and the title.
+│ [NOTE] Release Update
+│ Obsidian Callout syntax with title.
+│ Must render as a quote that starts with bold [NOTE] and the title.
 
-> **[WARNING]**
-> Warning callout without title (must start with bold \`[WARNING]\`).
+│ [WARNING]
+│ Warning callout without title (must start with bold [WARNING]).
 
-> **[TIP]** Foldable callout
-> The fold marker must not appear in the output.
+│ [TIP] Foldable callout
+│ The fold marker must not appear in the output.
 
----
+──────────
 
-## 5. Code Blocks
-\`\`\`python
+【5. Code Blocks】
 def greet(name: str) -> str:
     """Indentation must be preserved."""
     return f"Hello, {name}!"
 
 print(greet("Alice"))
-\`\`\`
 
-\`\`\`
 Plain code block without a language tag.
     Indented line with <html> & special characters.
-\`\`\`
 
----
+──────────
 
-## 6. Tables (Must render as a real Teams table)
-| Product | Category | Price | Status |
-| :--- | :---: | ---: | :--- |
-| Espresso Roast | Coffee Beans | $18.00 | **Available** |
-| Matcha Powder | Tea | $24.50 | \`in_stock\` |
-| 基本設計 | 進捗状況 | $0.00 | 完了 |
-| Inline math | $x_1$ | [Link](https://example.com) | ~~Discontinued~~ |
+【6. Tables (Must render as a real Teams table)】
+• Product: Espresso Roast / Category: Coffee Beans / Price: $18.00 / Status: Available
+• Product: Matcha Powder / Category: Tea / Price: $24.50 / Status: in_stock
+• Product: 基本設計 / Category: 進捗状況 / Price: $0.00 / Status: 完了
+• Product: Inline math / Category: x_1 / Price: Link (https://example.com) / Status: Discontinued
 
----
+──────────
 
-## 7. Math, Wikilinks & Embeds
-- Inline math: $x_1 * y_1 = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$ (must render as inline code)
-- Currency amounts: costs $100 and $200 today (must stay plain text, not code)
-- Block math (must render as a code block):
-$$
+【7. Math, Wikilinks & Embeds】
+• Inline math: x_1 * y_1 = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a} (must render as inline code)
+• Currency amounts: costs $100 and $200 today (must stay plain text, not code)
+• Block math (must render as a code block):
 A = \\pi r^2
-$$
-- Wikilink alias: Team Standup (must render as \`Team Standup\`)
-- Plain wikilink: Project Plan (must render as \`Project Plan\`)
-- Embedded attachment: [attachment: receipt.pdf] (must render as \`[attachment: receipt.pdf]\`)
-- Embedded image: [image: diagram.png] (must render as \`[image: diagram.png]\`)
+• Wikilink alias: Team Standup (must render as Team Standup)
+• Plain wikilink: Project Plan (must render as Project Plan)
+• Embedded attachment: [attachment: receipt.pdf] (must render as [attachment: receipt.pdf])
+• Embedded image: [image: diagram.png] (must render as [image: diagram.png])
 
----
+──────────
 
-## 8. Paragraphs & Horizontal Rules
+【8. Paragraphs & Horizontal Rules】
 First paragraph line.
 Second line of the same paragraph (must appear on its own line).
 
 Separate paragraph after a blank line.
 
-***
+──────────
 
 Text after a horizontal rule (a divider line must appear above)."
 `;
