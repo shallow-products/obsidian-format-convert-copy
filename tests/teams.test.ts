@@ -71,8 +71,10 @@ describe("Teams format dispatch", () => {
 		expect(result.text).toBe("bold alias");
 	});
 
-	it("produces the same HTML on mobile outside of lists", () => {
-		expect(convertMarkdown("# T", "teams", true).html).toBe(convertMarkdown("# T", "teams", false).html);
+	it("produces the same inline HTML on mobile", () => {
+		expect(convertMarkdown("**a** _b_ ~~c~~", "teams", true).html).toBe(
+			convertMarkdown("**a** _b_ ~~c~~", "teams", false).html
+		);
 	});
 
 	it("renders lists as text bullets on mobile only", () => {
@@ -80,10 +82,19 @@ describe("Teams format dispatch", () => {
 		expect(convertMarkdown("- a", "teams", true).html).toBe("<div>• a</div>");
 	});
 
+	it("spells out headings, rules, quotes, and tables on mobile", () => {
+		expect(convertToTeamsHtml("## T", { mobile: true })).toBe("<p><b>T</b></p>");
+		expect(convertToTeamsHtml("---", { mobile: true })).toBe("<div>──────────</div>");
+		expect(convertToTeamsHtml("> a\n> **b**", { mobile: true })).toBe("<div>│ a<br>│ <b>b</b></div>");
+		expect(convertToTeamsHtml("| A | B |\n| --- | --- |\n| `x` | $y$ |", { mobile: true })).toBe(
+			"<div>• <b>A</b>: <code>x</code> / <b>B</b>: <code>$y$</code></div>"
+		);
+	});
+
 	it("renders text lists with nesting, numbers, and tasks", () => {
 		const md = "- **a**\n  - b\n    - c\n1. one\n   - x\n- [ ] todo\n- [x] done\n\nafter";
-		expect(convertToTeamsHtml(md, { textLists: true })).toBe(
-			"<div>• <b>a</b><br>\u3000◦ b<br>\u3000\u3000▪ c<br>1. one<br>\u3000◦ x<br>☐ todo<br>☑ <del>done</del></div><p>after</p>"
+		expect(convertToTeamsHtml(md, { mobile: true })).toBe(
+			"<div>• <b>a</b><br>\u3000◦ b<br>\u3000\u3000▸ c<br>1.\u00A0one<br>\u3000◦ x<br>☐ todo<br>☑ <del>done</del></div><p>after</p>"
 		);
 	});
 
@@ -113,7 +124,7 @@ describe("Teams plain text", () => {
 	it("converts block structure", () => {
 		const md = "# Title\n\n- a\n  - b\n    - c\n1. one\n- [ ] todo\n- [x] **done**\n\n> quote\n\n---\nend";
 		expect(convertToTeamsPlain(md)).toBe(
-			"【Title】\n\n• a\n\u3000◦ b\n\u3000\u3000▪ c\n1. one\n☐ todo\n☑ done\n\n│ quote\n\n──────────\nend"
+			"【Title】\n\n• a\n\u3000◦ b\n\u3000\u3000▸ c\n1.\u00A0one\n☐ todo\n☑ done\n\n│ quote\n\n──────────\nend"
 		);
 	});
 

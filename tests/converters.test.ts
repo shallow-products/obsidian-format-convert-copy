@@ -596,6 +596,7 @@ describe("copyToClipboard rich text and showNotification", () => {
 			addRange: vi.fn((r: any) => ranges.push(r)),
 		};
 		const listeners: string[] = [];
+		const created: any[] = [];
 		const doc: any = {
 			body,
 			activeElement: editor,
@@ -607,7 +608,14 @@ describe("copyToClipboard rich text and showNotification", () => {
 					setAttribute: (k: string, v: string) => (el.attrs[k] = v),
 					appendChild: (n: any) => el.nodes.push(n),
 					remove: () => body.children.splice(body.children.indexOf(el), 1),
+					styled: [] as any[],
+					querySelectorAll: (selector: string) => {
+						const node = { selector, style: {} as Record<string, string> };
+						el.styled.push(node);
+						return [node];
+					},
 				};
+				created.push(el);
 				return el;
 			},
 			importNode: (n: any) => n,
@@ -627,7 +635,7 @@ describe("copyToClipboard rich text and showNotification", () => {
 				return { body: { childNodes: [{ html }] } };
 			}
 		};
-		return { doc, body, editor, events, ranges, savedRange, listeners };
+		return { doc, body, editor, events, ranges, savedRange, listeners, created };
 	};
 
 	describe("rendered selection copy on mobile", () => {
@@ -640,7 +648,7 @@ describe("copyToClipboard rich text and showNotification", () => {
 		});
 
 		it("copies the rendered HTML natively and restores the page state", async () => {
-			const { body, editor, events, ranges, savedRange, listeners } = stubRenderedSelection(true);
+			const { body, editor, events, ranges, savedRange, listeners, created } = stubRenderedSelection(true);
 
 			const success = await copyToClipboard("Bold", "Microsoft Teams", "<p><b>Bold</b></p>", false, undefined, {
 				renderedSelectionOnMobile: true,
@@ -653,6 +661,11 @@ describe("copyToClipboard rich text and showNotification", () => {
 			expect(ranges).toEqual([savedRange]);
 			expect(listeners).toHaveLength(0);
 			expect(editor.focus).toHaveBeenCalledWith({ preventScroll: true });
+			// Bold and italic are pinned so theme weights do not hide them from the OS
+			expect(created[0].styled).toEqual([
+				{ selector: "b, strong, th", style: { fontWeight: "bold" } },
+				{ selector: "i, em", style: { fontStyle: "italic" } },
+			]);
 			expect(navigator.clipboard.write).not.toHaveBeenCalled();
 		});
 

@@ -225,7 +225,7 @@ function parseListBlock(lines: string[], startIndex: number): { html: string; ne
 	return { html, nextIndex: j };
 }
 
-function parseQuoteBlock(lines: string[], startIndex: number): { html: string; nextIndex: number } {
+function parseQuoteBlock(lines: string[], startIndex: number, mobile: boolean): { html: string; nextIndex: number } {
 	const quoteLines: string[] = [];
 	let j = startIndex;
 	while (j < lines.length) {
@@ -238,10 +238,11 @@ function parseQuoteBlock(lines: string[], startIndex: number): { html: string; n
 	const body = quoteLines
 		.map((line) => {
 			const placeholder = line.match(CODE_PLACEHOLDER_REGEX);
-			return placeholder ? line : formatInlineTeamsHtml(line);
+			const content = placeholder ? line : formatInlineTeamsHtml(line);
+			return mobile ? MOBILE_QUOTE_PREFIX + content : content;
 		})
 		.join("<br>");
-	return { html: `<blockquote>${body}</blockquote>`, nextIndex: j };
+	return { html: mobile ? `<div>${body}</div>` : `<blockquote>${body}</blockquote>`, nextIndex: j };
 }
 
 function parseParagraphBlock(lines: string[], startIndex: number): { html: string; nextIndex: number } {
@@ -256,10 +257,13 @@ function parseParagraphBlock(lines: string[], startIndex: number): { html: strin
 
 export interface TeamsHtmlOptions {
 	/**
-	 * Render lists as text bullets inside one block instead of nested <ul>/<ol>. The Teams mobile
-	 * app flattens nested lists on paste (verified on iOS, 2026-12), so mobile uses this.
+	 * Use only markup that survives a paste into the Teams mobile app (verified on iOS, 2026-12).
+	 * The app keeps bold, italic, underline, strikethrough, and links, but drops heading sizes,
+	 * <hr>, blockquote styling, and backgrounds, flattens nested lists, and breaks tables into one
+	 * cell per line. So headings become bold paragraphs, and rules, quotes, lists, and tables are
+	 * spelled out with text symbols.
 	 */
-	textLists?: boolean;
+	mobile?: boolean;
 }
 
 /**
@@ -285,7 +289,10 @@ export function convertToTeamsHtml(md: string, options: TeamsHtmlOptions = {}): 
 		(code) => formatInlineCodeHtml(code),
 		(math) => formatCodeBlockHtml(`$$\n${math}\n$$`),
 		(math) => formatInlineCodeHtml(`$${math}$`),
-		(tableLines) => formatTableHtml(tableLines)
+		(tableLines) =>
+			options.mobile
+				? `<div>${formatTableRows(tableLines, formatTableCell, (name) => `<b>${name}</b>`).join("<br>")}</div>`
+				: formatTableHtml(tableLines)
 	);
 	const codeBlocks = extraction.blocks;
 	const lines = extraction.text.split("\n");
@@ -306,16 +313,20 @@ export function convertToTeamsHtml(md: string, options: TeamsHtmlOptions = {}): 
 			i++;
 		} else if (heading) {
 			const level = heading[1].length;
-			parts.push(`<h${level}>${formatInlineTeamsHtml(heading[2])}</h${level}>`);
+			parts.push(
+				options.mobile
+					? `<p><b>${formatInlineTeamsHtml(heading[2])}</b></p>`
+					: `<h${level}>${formatInlineTeamsHtml(heading[2])}</h${level}>`
+			);
 			i++;
 		} else if (HR_REGEX.test(line)) {
-			parts.push("<hr>");
+			parts.push(options.mobile ? `<div>${MOBILE_HR}</div>` : "<hr>");
 			i++;
 		} else if (QUOTE_REGEX.test(line)) {
-			const parsed = parseQuoteBlock(lines, i);
+			const parsed = parseQuoteBlock(lines, i, options.mobile === true);
 			parts.push(parsed.html);
 			i = parsed.nextIndex;
-		} else if (LIST_REGEX.test(line) && options.textLists) {
+		} else if (LIST_REGEX.test(line) && options.mobile) {
 			const run: string[] = [];
 			while (i < lines.length && LIST_REGEX.test(lines[i])) {
 				run.push(lines[i]);
@@ -348,7 +359,11 @@ export function convertToTeamsHtml(md: string, options: TeamsHtmlOptions = {}): 
  * device can be pasted on another, so this text is used on every platform: it drops the markers
  * and uses symbols that read well as-is.
  */
-const MOBILE_BULLETS = ["•", "◦", "▪", "▫"];
+// ▪ and ▫ are shown as emoji on iOS, so levels 3 and 4 use triangles
+const MOBILE_BULLETS = ["•", "◦", "▸", "▹"];
+// A no-break space after the number keeps the Teams mobile app from turning the line into an
+// auto-numbered list and renumbering it
+const NUMBER_SEPARATOR = "\u00A0";
 const MOBILE_INDENT = "　";
 const MOBILE_HR = "──────────";
 const MOBILE_QUOTE_PREFIX = "│ ";
@@ -419,29 +434,36 @@ function formatTableCellText(cell: string): string {
 }
 
 /**
- * Renders a table as one line per row (`• Header: value / Header: value`): plain text in a
- * proportional font cannot keep column alignment.
+ * Renders a table as one line per row (`• Header: value / Header: value`): text in a
+ * proportional font cannot keep column alignment, and the Teams mobile app breaks HTML tables
+ * into one cell per line.
  */
-function formatTableText(tableLines: string[]): string {
+function formatTableRows(
+	tableLines: string[],
+	formatCell: (cell: string) => string,
+	formatName: (name: string) => string = (name) => name
+): string[] {
 	const rows = tableLines.map(splitTableRow);
-	const header = rows[0].map(formatTableCellText);
+	const header = rows[0].map(formatCell);
 	const body = rows.slice(2);
 	if (body.length === 0) {
-		return header.join(" / ");
+		return [header.map(formatName).join(" / ")];
 	}
-	return body
-		.map((cells) => {
-			const pairs = header.map((name, c) => {
-				const value = formatTableCellText(cells[c] ?? "");
-				return name ? `${name}: ${value}` : value;
-			});
-			return `${MOBILE_BULLETS[0]} ${pairs.join(" / ")}`;
-		})
-		.join("\n");
+	return body.map((cells) => {
+		const pairs = header.map((name, c) => {
+			const value = formatCell(cells[c] ?? "");
+			return name ? `${formatName(name)}: ${value}` : value;
+		});
+		return `${MOBILE_BULLETS[0]} ${pairs.join(" / ")}`;
+	});
+}
+
+function formatTableText(tableLines: string[]): string {
+	return formatTableRows(tableLines, formatTableCellText).join("\n");
 }
 
 /**
- * Renders a run of list lines as text bullets (`•`/`◦`/`▪`/`▫`, numbers, `☐`/`☑`) indented with
+ * Renders a run of list lines as text bullets (`•`/`◦`/`▸`/`▹`, numbers, `☐`/`☑`) indented with
  * full-width spaces. Used for plain text and for mobile HTML, where the Teams mobile app flattens
  * nested lists on paste but keeps the visible text.
  */
@@ -459,7 +481,7 @@ function formatListRun(listLines: string[], inline: (text: string) => string): s
 		if (task) {
 			body = `${task[1] === " " ? "☐" : "☑"} ${inline(task[2])}`;
 		} else if (/\d/.test(m[2])) {
-			body = `${m[2]} ${inline(m[3])}`;
+			body = `${m[2]}${NUMBER_SEPARATOR}${inline(m[3])}`;
 		} else if (/^[☐☑] /.test(m[3])) {
 			// Task items already converted to ballot boxes need no bullet
 			body = inline(m[3]);

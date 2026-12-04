@@ -96,7 +96,7 @@ describe("Microsoft Teams Format Automated Testing & Snapshot", () => {
 		expect(text).toContain("Example Site (https://example.com)");
 		expect(text).toContain("Wiki Page (https://example.com/wiki/Item_(term))");
 		expect(text).toContain("user_account_id and intra-word config__value__name");
-		expect(text).toContain("\u3000\u3000\u3000▫ Level 4 nested item D");
+		expect(text).toContain("\u3000\u3000\u3000▹ Level 4 nested item D");
 		expect(text).toContain("\u3000◦ Tab-indented child");
 		expect(text).toContain("☑ Completed task item");
 		expect(text).toContain("│ [NOTE] Release Update");

@@ -62,6 +62,12 @@ function writeViaRenderedSelection(html: string): boolean {
 	for (const node of Array.from(parsed.body.childNodes)) {
 		container.appendChild(doc.importNode(node, true));
 	}
+	// Theme CSS can make <b> semibold (600), which the Teams mobile app does not treat as bold
+	// (verified on iOS, 2026-12), so pin the weights and styles the OS reads as font traits
+	if (typeof container.querySelectorAll === "function") {
+		container.querySelectorAll<HTMLElement>("b, strong, th").forEach((el) => (el.style.fontWeight = "bold"));
+		container.querySelectorAll<HTMLElement>("i, em").forEach((el) => (el.style.fontStyle = "italic"));
+	}
 
 	// Keep other copy handlers (e.g. the focused editor) from rewriting the clipboard data,
 	// without preventing the native copy itself

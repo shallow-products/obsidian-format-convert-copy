@@ -52,14 +52,14 @@ Testers may copy the contents of this file or place this note anywhere in their 
 【2. Lists】
 • Level 1 bullet item A
 　◦ Level 2 nested item B
-　　▪ Level 3 nested item C
-　　　▫ Level 4 nested item D
+　　▸ Level 3 nested item C
+　　　▹ Level 4 nested item D
 • Level 1 bullet item E
 
-1. Step 1
-　1. Substep 1-1
-　2. Substep 1-2
-2. Step 2
+1. Step 1
+　1. Substep 1-1
+　2. Substep 1-2
+2. Step 2
 　◦ Mixed bullet under a numbered item
 
 • Tab-indented parent
