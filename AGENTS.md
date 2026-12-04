@@ -118,12 +118,12 @@ Quality assurance guidelines and testing architecture are detailed in [`docs/tes
 
 ## 7. Domain Knowledge & Specialized Skills
 
-For in-depth Obsidian API guidelines, Keychain storage, and UI patterns, refer to the local skill:
-- **Obsidian Plugin Development**: [.agents/skills/obsidian-plugin-development/SKILL.md](./.agents/skills/obsidian-plugin-development/SKILL.md)
+For in-depth Obsidian API guidelines, Keychain storage, and UI patterns, use the **`obsidian-plugin-development`** skill. It is not vendored in this repository; it is maintained in [shallow-products/obsidian-plugin-development-skill](https://github.com/shallow-products/obsidian-plugin-development-skill) and installed per user (for Claude Code: `~/.claude/skills/obsidian-plugin-development`).
   - Architecture & lifecycle: `references/lifecycle-and-architecture.md`
   - Mobile compatibility: `references/mobile-compatibility.md`
   - Security & Keychain: `references/security-and-keychain.md`
-  - UI & Design system: `references/ui-and-design-system.md`
+  - UI & components: `references/ui-and-components.md`
+  - CSS & styling: `references/css-and-styling.md`
 
 ---
 
