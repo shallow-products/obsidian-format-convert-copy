@@ -254,10 +254,18 @@ function parseParagraphBlock(lines: string[], startIndex: number): { html: strin
 	return { html: `<p>${paraLines.join("<br>")}</p>`, nextIndex: j };
 }
 
+export interface TeamsHtmlOptions {
+	/**
+	 * Render lists as text bullets inside one block instead of nested <ul>/<ol>. The Teams mobile
+	 * app flattens nested lists on paste (verified on iOS, 2026-12), so mobile uses this.
+	 */
+	textLists?: boolean;
+}
+
 /**
  * Converts Markdown to rich-text HTML for pasting into Microsoft Teams.
  */
-export function convertToTeamsHtml(md: string): string {
+export function convertToTeamsHtml(md: string, options: TeamsHtmlOptions = {}): string {
 	let text = resolveWikilinks(md);
 
 	// Callouts (e.g. > [!NOTE] Title) become a quote with a bold label
@@ -307,6 +315,14 @@ export function convertToTeamsHtml(md: string): string {
 			const parsed = parseQuoteBlock(lines, i);
 			parts.push(parsed.html);
 			i = parsed.nextIndex;
+		} else if (LIST_REGEX.test(line) && options.textLists) {
+			const run: string[] = [];
+			while (i < lines.length && LIST_REGEX.test(lines[i])) {
+				run.push(lines[i]);
+				i++;
+			}
+			// <div>, not <p>, so no empty paragraph is added before a following paragraph
+			parts.push(`<div>${formatListRun(run, (value) => formatInlineTeamsHtml(value)).join("<br>")}</div>`);
 		} else if (LIST_REGEX.test(line)) {
 			const parsed = parseListBlock(lines, i);
 			parts.push(parsed.html);
@@ -424,7 +440,12 @@ function formatTableText(tableLines: string[]): string {
 		.join("\n");
 }
 
-function formatListRunText(listLines: string[]): string[] {
+/**
+ * Renders a run of list lines as text bullets (`•`/`◦`/`▪`/`▫`, numbers, `☐`/`☑`) indented with
+ * full-width spaces. Used for plain text and for mobile HTML, where the Teams mobile app flattens
+ * nested lists on paste but keeps the visible text.
+ */
+function formatListRun(listLines: string[], inline: (text: string) => string): string[] {
 	const indents: number[] = [];
 	return listLines.map((line) => {
 		const m = line.match(LIST_REGEX) as RegExpMatchArray;
@@ -436,11 +457,14 @@ function formatListRunText(listLines: string[]): string[] {
 		const task = line.trimStart().match(TASK_ITEM_REGEX);
 		let body: string;
 		if (task) {
-			body = `${task[1] === " " ? "☐" : "☑"} ${formatInlineTeamsText(task[2])}`;
+			body = `${task[1] === " " ? "☐" : "☑"} ${inline(task[2])}`;
 		} else if (/\d/.test(m[2])) {
-			body = `${m[2]} ${formatInlineTeamsText(m[3])}`;
+			body = `${m[2]} ${inline(m[3])}`;
+		} else if (/^[☐☑] /.test(m[3])) {
+			// Task items already converted to ballot boxes need no bullet
+			body = inline(m[3]);
 		} else {
-			body = `${MOBILE_BULLETS[level % MOBILE_BULLETS.length]} ${formatInlineTeamsText(m[3])}`;
+			body = `${MOBILE_BULLETS[level % MOBILE_BULLETS.length]} ${inline(m[3])}`;
 		}
 		return MOBILE_INDENT.repeat(level) + body;
 	});
@@ -490,7 +514,7 @@ export function convertToTeamsPlain(md: string): string {
 				run.push(lines[i]);
 				i++;
 			}
-			out.push(...formatListRunText(run));
+			out.push(...formatListRun(run, (value) => formatInlineTeamsText(value)));
 			continue;
 		} else {
 			out.push(line.trim() === "" ? "" : formatInlineTeamsText(line));

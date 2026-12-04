@@ -71,8 +71,20 @@ describe("Teams format dispatch", () => {
 		expect(result.text).toBe("bold alias");
 	});
 
-	it("produces the same HTML on mobile", () => {
+	it("produces the same HTML on mobile outside of lists", () => {
 		expect(convertMarkdown("# T", "teams", true).html).toBe(convertMarkdown("# T", "teams", false).html);
+	});
+
+	it("renders lists as text bullets on mobile only", () => {
+		expect(convertMarkdown("- a", "teams", false).html).toBe("<ul><li>a</li></ul>");
+		expect(convertMarkdown("- a", "teams", true).html).toBe("<div>• a</div>");
+	});
+
+	it("renders text lists with nesting, numbers, and tasks", () => {
+		const md = "- **a**\n  - b\n    - c\n1. one\n   - x\n- [ ] todo\n- [x] done\n\nafter";
+		expect(convertToTeamsHtml(md, { textLists: true })).toBe(
+			"<div>• <b>a</b><br>\u3000◦ b<br>\u3000\u3000▪ c<br>1. one<br>\u3000◦ x<br>☐ todo<br>☑ <del>done</del></div><p>after</p>"
+		);
 	});
 
 	it("uses the same marker-free plain text on every platform", () => {

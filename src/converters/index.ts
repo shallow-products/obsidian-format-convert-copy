@@ -63,7 +63,7 @@ export function convertMarkdown(
 			// native rich text that a rendered-selection copy writes; plain text is the last fallback.
 			return {
 				text: convertToTeamsPlain(content),
-				html: convertToTeamsHtml(content),
+				html: convertToTeamsHtml(content, { textLists: isMobile }),
 				label: "Microsoft Teams",
 				renderedSelectionOnMobile: true,
 			};
