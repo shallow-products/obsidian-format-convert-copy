@@ -20,7 +20,7 @@ Designed from the ground up for seamless cross-platform usage across **Desktop (
   - **Slack**: Synthesizes Slack's internal Quill Delta format (`slack/texty`) on Desktop for native code blocks, 5-level nested lists, blockquotes, and formatting, with clean mrkdwn fallback for mobile.
   - **Discord**: Full Discord Markdown conversion (`**bold**`, `*italic*`, `__underline__`, `~~strike~~`, code fences).
   - **WhatsApp**: WhatsApp-specific formatting (`*bold*`, `_italic_`, `~strike~`, expanded link syntax).
-  - **Microsoft Teams**: Rich text (`text/html`) that Teams pastes natively: headings, nested lists, quotes, code blocks, real tables, highlights (`==text==`), and links. On mobile, the HTML is copied as rendered rich text so the Teams mobile app keeps bold, italic, strikethrough, underline, and links. Apps that read only plain text get text without Markdown markers that uses readable symbols instead (`【Heading】`, `•` bullets, `☐`/`☑`, `title (url)`, one line per table row).
+  - **Microsoft Teams**: Rich text (`text/html`) that Teams pastes natively: headings, nested lists, quotes, code blocks, real tables, highlights (`==text==`), and links. The Teams mobile app supports less; see [Microsoft Teams on mobile](#microsoft-teams-on-mobile).
   - **Raw Markdown**: Cleanly copy active note or selection without formatting modifications.
 - 📱 **Built for Mobile Ergonomics (iOS & Android)**:
   - **Mobile Navigation Bar**: Direct copy buttons or full format selection menu.
@@ -67,6 +67,34 @@ Designed from the ground up for seamless cross-platform usage across **Desktop (
 | `$$E = mc^2$$` | Protected code block | Protected code block | Protected code block | Protected code block |
 | `$x_1 * y_1$` | Protected inline code | Protected inline code | Protected inline code | Protected inline code |
 | Markdown Tables | Monospace code block (auto-aligned)| Monospace code block (auto-aligned)| Monospace code block (auto-aligned)| Native Teams table (`<table>`) |
+
+### Microsoft Teams on mobile
+
+The Teams mobile app (iOS / Android) ignores pasted HTML. It reads only the rich text that the OS writes when you copy a selection on screen. On mobile, the plugin renders the converted note off-screen, selects it, and copies it, so the Teams mobile app gets rich text it can read.
+
+What the Teams mobile app keeps:
+
+- **Bold**, *italic* (Latin letters only; Japanese and other CJK text has no italic), ~~strikethrough~~, underline, and links.
+
+What it cannot keep, and what the plugin writes instead:
+
+| Element | Teams mobile app result |
+| :--- | :--- |
+| Headings | Bold line (no larger text) |
+| Horizontal rules | `──────────` line |
+| Quotes and callouts | Lines starting with `│` |
+| Lists | Text bullets (`•` `◦` `▸` `▹`) indented with full-width spaces. Numbers are written as text and follow the reading view (each list counts up from its first number). |
+| Task lists | `☐` / `☑` |
+| Tables | One line per row: `• Column: value / Column: value` |
+| Highlights, inline code style | Plain text |
+
+Known limitations:
+
+- Real Teams lists and tables cannot be created from Obsidian. Teams' own copy uses a private clipboard format that other apps cannot write.
+- Wrapped lines of a list item start at the left edge, because the Teams mobile app drops indentation styles.
+- Copying only a selection may not work on iOS: opening the sidebar clears the editor selection, so the whole note is copied.
+
+Apps that read only plain text get text without Markdown markers (`【Heading】`, `•` bullets, `☐`/`☑`, `title (url)`, one line per table row). The plain text and the rich text are copied together, and the paste target picks the one it supports.
 
 ---
 
