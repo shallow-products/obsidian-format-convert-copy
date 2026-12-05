@@ -40,8 +40,8 @@ const RENDERED_COPY_STYLE =
 /**
  * Copies HTML the way a person copies a selection: renders it off-screen, selects it, and runs the
  * native copy command without overriding the clipboard data. The OS then writes its own rich
- * formats (on iOS, an attributed string / RTF next to HTML and plain text). The Teams mobile app
- * reads those but ignores the text/html that ClipboardItem writes (verified on iOS, 2026-12).
+ * formats (on iOS, a web archive next to HTML and plain text). The Teams mobile app reads the web
+ * archive but ignores the text/html that ClipboardItem writes (verified on iOS, 2026-12).
  * Returns true only when the copy command succeeded.
  */
 function writeViaRenderedSelection(html: string): boolean {
