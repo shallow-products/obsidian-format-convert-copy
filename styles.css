@@ -14,3 +14,16 @@
 	height: 18px;
 	color: var(--text-muted);
 }
+
+/* Off-screen rich text copied for the Teams mobile app. Pins bold and italic so theme weights
+   (for example semibold 600) do not hide them from the receiving app. */
+.format-convert-rendered-copy b,
+.format-convert-rendered-copy strong,
+.format-convert-rendered-copy th {
+	font-weight: bold;
+}
+
+.format-convert-rendered-copy i,
+.format-convert-rendered-copy em {
+	font-style: italic;
+}
