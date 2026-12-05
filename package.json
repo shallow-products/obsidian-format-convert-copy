@@ -1,6 +1,6 @@
 {
   "name": "obsidian-format-convert-copy",
-  "version": "0.3.43-beta.4",
+  "version": "0.3.43-beta.5",
   "description": "Obsidian plugin to convert Markdown into Slack, Discord, WhatsApp, and Microsoft Teams formats, or copy as raw Markdown with one tap.",
   "main": "main.js",
   "scripts": {
