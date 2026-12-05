@@ -332,10 +332,9 @@ export function convertToTeamsHtml(md: string, options: TeamsHtmlOptions = {}): 
 				run.push(lines[i]);
 				i++;
 			}
-			// One <div> per line: Teams mobile renumbers lines starting with "N." when they share a
-			// block (verified on iOS, 2026-12). <div>, not <p>, so no empty paragraph is added
-			// before a following paragraph.
-			parts.push(formatListRun(run, (value) => formatInlineTeamsHtml(value)).map((item) => `<div>${item}</div>`).join(""));
+			// One <div> per line; <div>, not <p>, so no empty paragraph is added before a following
+			// paragraph.
+			parts.push(formatListRun(run, (value) => formatInlineTeamsHtml(value), NUMBER_PREFIX_HTML).map((item) => `<div>${item}</div>`).join(""));
 		} else if (LIST_REGEX.test(line)) {
 			const parsed = parseListBlock(lines, i);
 			parts.push(parsed.html);
@@ -363,8 +362,10 @@ export function convertToTeamsHtml(md: string, options: TeamsHtmlOptions = {}): 
  */
 // ▪ and ▫ are shown as emoji on iOS, so levels 3 and 4 use triangles
 const MOBILE_BULLETS = ["•", "◦", "▸", "▹"];
-// A no-break space after the number keeps the Teams mobile app from turning the line into an
-// auto-numbered list and renumbering it
+// Teams mobile turns lines starting with "N." into an auto-numbered list and renumbers them, even
+// when indented or split into separate blocks (verified on iOS, 2026-12). In mobile HTML, a
+// zero-width space before the number keeps the line from starting with a digit.
+const NUMBER_PREFIX_HTML = "\u200B";
 const NUMBER_SEPARATOR = "\u00A0";
 const MOBILE_INDENT = "　";
 const MOBILE_HR = "──────────";
@@ -469,7 +470,7 @@ function formatTableText(tableLines: string[]): string {
  * full-width spaces. Used for plain text and for mobile HTML, where the Teams mobile app flattens
  * nested lists on paste but keeps the visible text.
  */
-function formatListRun(listLines: string[], inline: (text: string) => string): string[] {
+function formatListRun(listLines: string[], inline: (text: string) => string, numberPrefix = ""): string[] {
 	const indents: number[] = [];
 	return listLines.map((line) => {
 		const m = line.match(LIST_REGEX) as RegExpMatchArray;
@@ -483,7 +484,7 @@ function formatListRun(listLines: string[], inline: (text: string) => string): s
 		if (task) {
 			body = `${task[1] === " " ? "☐" : "☑"} ${inline(task[2])}`;
 		} else if (/\d/.test(m[2])) {
-			body = `${m[2]}${NUMBER_SEPARATOR}${inline(m[3])}`;
+			body = `${numberPrefix}${m[2]}${NUMBER_SEPARATOR}${inline(m[3])}`;
 		} else if (/^[☐☑] /.test(m[3])) {
 			// Task items already converted to ballot boxes need no bullet
 			body = inline(m[3]);

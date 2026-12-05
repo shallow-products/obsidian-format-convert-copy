@@ -94,7 +94,7 @@ describe("Teams format dispatch", () => {
 	it("renders text lists with nesting, numbers, and tasks", () => {
 		const md = "- **a**\n  - b\n    - c\n1. one\n   - x\n- [ ] todo\n- [x] done\n\nafter";
 		expect(convertToTeamsHtml(md, { mobile: true })).toBe(
-			"<div>• <b>a</b></div><div>\u3000◦ b</div><div>\u3000\u3000▸ c</div><div>1.\u00A0one</div><div>\u3000◦ x</div><div>☐ todo</div><div>☑ <del>done</del></div><p>after</p>"
+			"<div>• <b>a</b></div><div>\u3000◦ b</div><div>\u3000\u3000▸ c</div><div>\u200B1.\u00A0one</div><div>\u3000◦ x</div><div>☐ todo</div><div>☑ <del>done</del></div><p>after</p>"
 		);
 	});
 
