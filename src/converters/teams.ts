@@ -472,25 +472,33 @@ function formatTableText(tableLines: string[]): string {
  */
 function formatListRun(listLines: string[], inline: (text: string) => string, numberPrefix = ""): string[] {
 	const indents: number[] = [];
+	// Next number per level. Like a rendered list (and Obsidian's reading view), a numbered list
+	// starts at its first item's number and counts up, whatever numbers the later items carry.
+	const counters: (number | undefined)[] = [];
 	return listLines.map((line) => {
 		const m = line.match(LIST_REGEX) as RegExpMatchArray;
 		const indent = indentWidth(m[1]);
 		while (indents.length > 0 && indents[indents.length - 1] > indent) indents.pop();
 		if (indents.length === 0 || indents[indents.length - 1] < indent) indents.push(indent);
 		const level = indents.length - 1;
+		counters.length = level + 1;
 
 		const task = line.trimStart().match(TASK_ITEM_REGEX);
 		let body: string;
 		if (task) {
 			body = `${task[1] === " " ? "☐" : "☑"} ${inline(task[2])}`;
 		} else if (/\d/.test(m[2])) {
-			body = `${numberPrefix}${m[2]}${NUMBER_SEPARATOR}${inline(m[3])}`;
+			const number = counters[level] ?? parseInt(m[2], 10);
+			counters[level] = number + 1;
+			body = `${numberPrefix}${number}${m[2].slice(-1)}${NUMBER_SEPARATOR}${inline(m[3])}`;
 		} else if (/^[☐☑] /.test(m[3])) {
 			// Task items already converted to ballot boxes need no bullet
 			body = inline(m[3]);
 		} else {
 			body = `${MOBILE_BULLETS[level % MOBILE_BULLETS.length]} ${inline(m[3])}`;
 		}
+		// A bullet or task item ends the numbered list at its level
+		if (!/\d/.test(m[2])) counters[level] = undefined;
 		return MOBILE_INDENT.repeat(level) + body;
 	});
 }

@@ -148,4 +148,11 @@ describe("Teams plain text", () => {
 	it("returns an empty string for empty input", () => {
 		expect(convertToTeamsPlain("\n\n")).toBe("");
 	});
+
+	it("numbers lists like the reading view, from each list's first number", () => {
+		const md = "1. a\n   2. b\n   3. c\n4. d\n   - x\n5. e\n- y\n3) f\n3) g";
+		expect(convertToTeamsPlain(md)).toBe(
+			"1.\u00A0a\n\u30002.\u00A0b\n\u30003.\u00A0c\n2.\u00A0d\n\u3000◦ x\n3.\u00A0e\n• y\n3)\u00A0f\n4)\u00A0g"
+		);
+	});
 });
