@@ -44,6 +44,8 @@ const RENDERED_COPY_STYLE =
  * archive but ignores the text/html that ClipboardItem writes (verified on iOS, 2026-12).
  * Returns true only when the copy command succeeded.
  */
+const RENDERED_COPY_CLASS = "format-convert-rendered-copy";
+
 function writeViaRenderedSelection(html: string): boolean {
 	const doc = typeof activeDocument !== "undefined" ? activeDocument : document;
 	const selection = doc.defaultView?.getSelection();
@@ -63,11 +65,9 @@ function writeViaRenderedSelection(html: string): boolean {
 		container.appendChild(doc.importNode(node, true));
 	}
 	// Theme CSS can make <b> semibold (600), which the Teams mobile app does not treat as bold
-	// (verified on iOS, 2026-12), so pin the weights and styles the OS reads as font traits
-	if (typeof container.querySelectorAll === "function") {
-		container.querySelectorAll<HTMLElement>("b, strong, th").forEach((el) => (el.style.fontWeight = "bold"));
-		container.querySelectorAll<HTMLElement>("i, em").forEach((el) => (el.style.fontStyle = "italic"));
-	}
+	// (verified on iOS, 2026-12). The class pins the weights and styles the OS reads as font
+	// traits (see styles.css); the copy serializes them as inline styles.
+	container.addClass(RENDERED_COPY_CLASS);
 
 	// Keep other copy handlers (e.g. the focused editor) from rewriting the clipboard data,
 	// without preventing the native copy itself

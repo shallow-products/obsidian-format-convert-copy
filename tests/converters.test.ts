@@ -608,12 +608,8 @@ describe("copyToClipboard rich text and showNotification", () => {
 					setAttribute: (k: string, v: string) => (el.attrs[k] = v),
 					appendChild: (n: any) => el.nodes.push(n),
 					remove: () => body.children.splice(body.children.indexOf(el), 1),
-					styled: [] as any[],
-					querySelectorAll: (selector: string) => {
-						const node = { selector, style: {} as Record<string, string> };
-						el.styled.push(node);
-						return [node];
-					},
+					classes: [] as string[],
+					addClass: (cls: string) => el.classes.push(cls),
 				};
 				created.push(el);
 				return el;
@@ -662,10 +658,7 @@ describe("copyToClipboard rich text and showNotification", () => {
 			expect(listeners).toHaveLength(0);
 			expect(editor.focus).toHaveBeenCalledWith({ preventScroll: true });
 			// Bold and italic are pinned so theme weights do not hide them from the OS
-			expect(created[0].styled).toEqual([
-				{ selector: "b, strong, th", style: { fontWeight: "bold" } },
-				{ selector: "i, em", style: { fontStyle: "italic" } },
-			]);
+			expect(created[0].classes).toEqual(["format-convert-rendered-copy"]);
 			expect(navigator.clipboard.write).not.toHaveBeenCalled();
 		});
 
