@@ -31,6 +31,78 @@ function writeViaCopyEvent(formats: Record<string, string>): boolean {
 	}
 }
 
+// Fixed styles so the copied rich text does not carry the Obsidian theme's colors and fonts.
+// Black is what Teams itself writes for default text, so it follows the receiver's light/dark theme.
+const RENDERED_COPY_STYLE =
+	"position:fixed;top:0;left:-10000px;width:600px;color:#000000;background:transparent;" +
+	"font-family:system-ui;font-size:17px;white-space:normal;user-select:text;-webkit-user-select:text;";
+
+/**
+ * Copies HTML the way a person copies a selection: renders it off-screen, selects it, and runs the
+ * native copy command without overriding the clipboard data. The OS then writes its own rich
+ * formats (on iOS, a web archive next to HTML and plain text). The Teams mobile app reads the web
+ * archive but ignores the text/html that ClipboardItem writes (verified on iOS, 2026-12).
+ * Returns true only when the copy command succeeded.
+ */
+function writeViaRenderedSelection(html: string): boolean {
+	const doc = typeof activeDocument !== "undefined" ? activeDocument : document;
+	const selection = doc.defaultView?.getSelection();
+	if (!selection || !doc.body || typeof DOMParser === "undefined") return false;
+
+	const savedRanges: Range[] = [];
+	for (let i = 0; i < selection.rangeCount; i++) savedRanges.push(selection.getRangeAt(i));
+	const active = doc.activeElement as HTMLElement | null;
+	const focused = active && active !== doc.body && typeof active.blur === "function" ? active : null;
+
+	const container = doc.createElement("div");
+	container.setAttribute("aria-hidden", "true");
+	container.setAttribute("style", RENDERED_COPY_STYLE);
+	// DOMParser documents are inert (no script execution); the HTML comes from our own converters
+	const parsed = new DOMParser().parseFromString(html, "text/html");
+	for (const node of Array.from(parsed.body.childNodes)) {
+		container.appendChild(doc.importNode(node, true));
+	}
+	// Theme CSS can make <b> semibold (600), which the Teams mobile app does not treat as bold
+	// (verified on iOS, 2026-12), so pin the weights and styles the OS reads as font traits
+	if (typeof container.querySelectorAll === "function") {
+		container.querySelectorAll<HTMLElement>("b, strong, th").forEach((el) => (el.style.fontWeight = "bold"));
+		container.querySelectorAll<HTMLElement>("i, em").forEach((el) => (el.style.fontStyle = "italic"));
+	}
+
+	// Keep other copy handlers (e.g. the focused editor) from rewriting the clipboard data,
+	// without preventing the native copy itself
+	const onCopy = (event: Event) => event.stopImmediatePropagation();
+
+	doc.body.appendChild(container);
+	doc.addEventListener("copy", onCopy, true);
+	try {
+		// A focused editor would otherwise receive the copy and copy its own content
+		focused?.blur();
+		const range = doc.createRange();
+		range.selectNodeContents(container);
+		selection.removeAllRanges();
+		selection.addRange(range);
+		return doc.execCommand("copy");
+	} catch (error) {
+		console.warn("format-convert-copy: rendered selection copy failed, trying standard clipboard", error);
+		return false;
+	} finally {
+		doc.removeEventListener("copy", onCopy, true);
+		selection.removeAllRanges();
+		container.remove();
+		for (const range of savedRanges) selection.addRange(range);
+		focused?.focus({ preventScroll: true });
+	}
+}
+
+export interface CopyOptions {
+	/**
+	 * On mobile, copy the HTML through a rendered selection first so the OS writes its native
+	 * rich-text formats. For targets that ignore text/html on mobile (the Teams mobile app).
+	 */
+	renderedSelectionOnMobile?: boolean;
+}
+
 /**
  * Copies text (and HTML / custom MIME types where supported) to the OS clipboard.
  * Performs optimal fallback handling across mobile (iOS / Android) and desktop environments.
@@ -40,7 +112,8 @@ export async function copyToClipboard(
 	label: string,
 	html?: string,
 	showNotification: boolean = true,
-	customMimeTypes?: Record<string, string>
+	customMimeTypes?: Record<string, string>,
+	options: CopyOptions = {}
 ): Promise<boolean> {
 	const notifySuccess = (message: string) => {
 		if (showNotification) {
@@ -65,6 +138,12 @@ export async function copyToClipboard(
 
 	// 2. Rich text write (HTML + Plain Text) for Slack and other rich-text editors
 	if (html) {
+		// Method M: Mobile native rich copy through a rendered selection (Teams mobile app)
+		if (Platform.isMobile && options.renderedSelectionOnMobile && writeViaRenderedSelection(html)) {
+			notifySuccess(t("noticeCopied", { format: label }));
+			return true;
+		}
+
 		// Method A: Desktop Electron clipboard (synchronous rich write)
 		if (!Platform.isMobile) {
 			try {

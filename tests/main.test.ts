@@ -16,8 +16,21 @@ describe("FormatConvertPlugin core methods (#109)", () => {
 			"*Bold*",
 			"Slack",
 			undefined,
-			expect.any(Object)
+			expect.any(Object),
+			{ renderedSelectionOnMobile: undefined }
 		);
+	});
+
+	it("asks for a rendered-selection copy on mobile for Teams", async () => {
+		const plugin = new FormatConvertPlugin({} as any, {} as any);
+		plugin.settings = { ...DEFAULT_SETTINGS };
+		const copySpy = vi.spyOn(plugin, "copyResult").mockResolvedValue(true);
+
+		await plugin.convertAndCopy("**Bold**", "teams");
+
+		expect(copySpy).toHaveBeenCalledWith("Bold", "Microsoft Teams", "<p><b>Bold</b></p>", undefined, {
+			renderedSelectionOnMobile: true,
+		});
 	});
 
 	it.each<FormatType>(["slack", "discord", "whatsapp", "teams", "raw"])(

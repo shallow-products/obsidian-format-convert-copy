@@ -26,6 +26,19 @@ const INLINE_MATH_REGEX = /(^|[^\\$])\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?!\d|\$)/g;
 const WORD_CHAR = /[A-Za-z0-9_]/;
 const MAX_INLINE_DEPTH = 8;
 
+// Text symbols for targets that drop the HTML structure (plain text and the Teams mobile app)
+// ▪ and ▫ are shown as emoji on iOS, so levels 3 and 4 use triangles
+const MOBILE_BULLETS = ["•", "◦", "▸", "▹"];
+// Number marker guards in mobile HTML (a zero-width space before the number and a no-break space
+// after it). Added while tracking down renumbered lists on iOS (2026-12); that renumbering turned
+// out to come from the note itself, so these are kept only as a guard against list detection.
+const NUMBER_PREFIX_HTML = "\u200B";
+const NUMBER_SEPARATOR = "\u00A0";
+const MOBILE_INDENT = "　";
+const MOBILE_HR = "──────────";
+const MOBILE_QUOTE_PREFIX = "│ ";
+const TASK_ITEM_REGEX = /^[-*+]\s+\[([ xX])\]\s+(.*)$/;
+
 interface ListLine {
 	indent: number;
 	tag: "ul" | "ol";
@@ -36,25 +49,49 @@ function createInlineTokenRegex(): RegExp {
 	return /(\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)|`([^`]+)`|(?:\*\*\*|___)(?=\S)([\s\S]*?\S)(?:\*\*\*|___)|\*\*([\s\S]+?)\*\*|__([\s\S]+?)__|\*([^\s*](?:[\s\S]*?[^\s*])?)\*(?!\*)|_([^\s_](?:[\s\S]*?[^\s_])?)_(?![A-Za-z0-9_])|~~([\s\S]+?)~~|==([^\s=](?:[\s\S]*?[^\s=])?)==|<u>([\s\S]+?)<\/u>)/g;
 }
 
+interface InlineToken {
+	kind: "link" | "code" | "boldItalic" | "bold" | "italic" | "strike" | "highlight" | "underline";
+	content: string;
+	/** Trimmed link target (links only) */
+	url?: string;
+}
+
+function toInlineToken(match: RegExpExecArray): InlineToken {
+	const [, , linkTitle, linkUrl, code, boldItalic, boldAst, boldUnd, italicAst, italicUnd, strike, highlight, underline] =
+		match;
+	if (linkTitle !== undefined && linkUrl !== undefined) return { kind: "link", content: linkTitle, url: linkUrl.trim() };
+	if (code !== undefined) return { kind: "code", content: code };
+	if (boldItalic !== undefined) return { kind: "boldItalic", content: boldItalic };
+	if (boldAst !== undefined || boldUnd !== undefined) return { kind: "bold", content: boldAst ?? boldUnd };
+	if (italicAst !== undefined || italicUnd !== undefined) return { kind: "italic", content: italicAst ?? italicUnd };
+	if (strike !== undefined) return { kind: "strike", content: strike };
+	if (highlight !== undefined) return { kind: "highlight", content: highlight };
+	return { kind: "underline", content: underline ?? "" };
+}
+
 /**
- * Converts inline Markdown (links, code, bold, italic, strikethrough, highlight, underline) to
- * Teams-compatible HTML. Text outside of markup is HTML-escaped.
+ * Finds inline Markdown tokens and renders them with renderToken; text between tokens goes
+ * through renderText. Token contents are rendered recursively through `inner`.
  */
-export function formatInlineTeamsHtml(text: string, depth = 0): string {
+function renderInline(
+	text: string,
+	renderText: (value: string) => string,
+	renderToken: (token: InlineToken, inner: (value: string) => string) => string,
+	depth = 0
+): string {
 	if (!text) return "";
-	if (depth > MAX_INLINE_DEPTH) return escapeHtml(text);
+	if (depth > MAX_INLINE_DEPTH) return renderText(text);
 
 	const tokenRegex = createInlineTokenRegex();
+	const inner = (value: string) => renderInline(value, renderText, renderToken, depth + 1);
 	let lastIndex = 0;
-	let html = "";
+	let out = "";
 	let match: RegExpExecArray | null;
-	const inner = (value: string) => formatInlineTeamsHtml(value, depth + 1);
 
 	while ((match = tokenRegex.exec(text)) !== null) {
 		const matchIndex = match.index;
 		const fullMatch = match[0];
-		const [, , linkTitle, linkUrl, code, boldItalic, boldAst, boldUnd, italicAst, italicUnd, strike, highlight, underline] =
-			match;
+		const [, , , , , , , boldUnd, italicAst, italicUnd] = match;
 
 		// Single-delimiter italics must not directly follow the same delimiter, and underscores
 		// inside a word (snake_case) are not emphasis markers.
@@ -70,32 +107,57 @@ export function formatInlineTeamsHtml(text: string, depth = 0): string {
 			continue;
 		}
 
-		html += escapeHtml(text.slice(lastIndex, matchIndex));
-
-		if (linkTitle !== undefined && linkUrl !== undefined) {
-			const cleanUrl = linkUrl.trim();
-			html += isSafeUrl(cleanUrl) ? `<a href="${escapeHtml(cleanUrl)}">${inner(linkTitle)}</a>` : inner(linkTitle);
-		} else if (code !== undefined) {
-			html += `<code>${escapeHtml(code)}</code>`;
-		} else if (boldItalic !== undefined) {
-			html += `<b><i>${inner(boldItalic)}</i></b>`;
-		} else if (boldAst !== undefined || boldUnd !== undefined) {
-			html += `<b>${inner(boldAst ?? boldUnd)}</b>`;
-		} else if (italicAst !== undefined || italicUnd !== undefined) {
-			html += `<i>${inner(italicAst ?? italicUnd)}</i>`;
-		} else if (strike !== undefined) {
-			html += `<del>${inner(strike)}</del>`;
-		} else if (highlight !== undefined) {
-			html += `<span style="${HIGHLIGHT_STYLE}">${inner(highlight)}</span>`;
-		} else if (underline !== undefined) {
-			html += `<u>${inner(underline)}</u>`;
-		}
-
+		out += renderText(text.slice(lastIndex, matchIndex));
+		out += renderToken(toInlineToken(match), inner);
 		lastIndex = matchIndex + fullMatch.length;
 	}
 
-	html += escapeHtml(text.slice(lastIndex));
-	return html;
+	out += renderText(text.slice(lastIndex));
+	return out;
+}
+
+const INLINE_HTML_TAGS: Record<Exclude<InlineToken["kind"], "link" | "code">, [string, string]> = {
+	boldItalic: ["<b><i>", "</i></b>"],
+	bold: ["<b>", "</b>"],
+	italic: ["<i>", "</i>"],
+	strike: ["<del>", "</del>"],
+	highlight: [`<span style="${HIGHLIGHT_STYLE}">`, "</span>"],
+	underline: ["<u>", "</u>"],
+};
+
+/**
+ * Converts inline Markdown (links, code, bold, italic, strikethrough, highlight, underline) to
+ * Teams-compatible HTML. Text outside of markup is HTML-escaped.
+ */
+export function formatInlineTeamsHtml(text: string): string {
+	return renderInline(text, escapeHtml, (token, inner) => {
+		if (token.kind === "link") {
+			const url = token.url ?? "";
+			return isSafeUrl(url) ? `<a href="${escapeHtml(url)}">${inner(token.content)}</a>` : inner(token.content);
+		}
+		if (token.kind === "code") return formatInlineCodeHtml(token.content);
+		const [open, close] = INLINE_HTML_TAGS[token.kind];
+		return `${open}${inner(token.content)}${close}`;
+	});
+}
+
+/**
+ * Converts inline Markdown to plain text by removing the formatting markers.
+ * Links become `title (url)`; unsafe links keep only their title.
+ */
+export function formatInlineTeamsText(text: string): string {
+	return renderInline(
+		text,
+		(value) => value,
+		(token, inner) => {
+			if (token.kind === "code") return token.content;
+			const content = inner(token.content);
+			if (token.kind !== "link") return content;
+			const url = token.url ?? "";
+			if (!isSafeUrl(url)) return content;
+			return content.trim() === url ? url : `${content} (${url})`;
+		}
+	);
 }
 
 function formatCodeBlockHtml(code: string): string {
@@ -107,15 +169,23 @@ function formatInlineCodeHtml(code: string): string {
 }
 
 /**
- * Formats a table cell, keeping inline code and math as code.
+ * Formats a table cell with an inline formatter, keeping inline math out of it.
  */
-function formatTableCell(cell: string): string {
+function formatCellWithMath(cell: string, inline: (text: string) => string, formatMath: (math: string) => string): string {
 	const mathBlocks: string[] = [];
 	const withMath = cell.replace(INLINE_MATH_REGEX, (_match: string, prefix: string, math: string) => {
-		mathBlocks.push(formatInlineCodeHtml(`$${math}$`));
+		mathBlocks.push(formatMath(math));
 		return `${prefix}${CODE_MARK}${mathBlocks.length - 1}${CODE_MARK}`;
 	});
-	return restoreCodeBlocks(formatInlineTeamsHtml(withMath), mathBlocks);
+	return restoreCodeBlocks(inline(withMath), mathBlocks);
+}
+
+function formatTableCell(cell: string): string {
+	return formatCellWithMath(cell, formatInlineTeamsHtml, (math) => formatInlineCodeHtml(`$${math}$`));
+}
+
+function formatTableCellText(cell: string): string {
+	return formatCellWithMath(cell, formatInlineTeamsText, (math) => math);
 }
 
 function splitTableRow(line: string): string[] {
@@ -225,7 +295,7 @@ function parseListBlock(lines: string[], startIndex: number): { html: string; ne
 	return { html, nextIndex: j };
 }
 
-function parseQuoteBlock(lines: string[], startIndex: number): { html: string; nextIndex: number } {
+function parseQuoteBlock(lines: string[], startIndex: number, mobile: boolean): { html: string; nextIndex: number } {
 	const quoteLines: string[] = [];
 	let j = startIndex;
 	while (j < lines.length) {
@@ -238,10 +308,11 @@ function parseQuoteBlock(lines: string[], startIndex: number): { html: string; n
 	const body = quoteLines
 		.map((line) => {
 			const placeholder = line.match(CODE_PLACEHOLDER_REGEX);
-			return placeholder ? line : formatInlineTeamsHtml(line);
+			const content = placeholder ? line : formatInlineTeamsHtml(line);
+			return mobile ? MOBILE_QUOTE_PREFIX + content : content;
 		})
 		.join("<br>");
-	return { html: `<blockquote>${body}</blockquote>`, nextIndex: j };
+	return { html: mobile ? `<div>${body}</div>` : `<blockquote>${body}</blockquote>`, nextIndex: j };
 }
 
 function parseParagraphBlock(lines: string[], startIndex: number): { html: string; nextIndex: number } {
@@ -254,10 +325,21 @@ function parseParagraphBlock(lines: string[], startIndex: number): { html: strin
 	return { html: `<p>${paraLines.join("<br>")}</p>`, nextIndex: j };
 }
 
+export interface TeamsHtmlOptions {
+	/**
+	 * Use only markup that survives a paste into the Teams mobile app (verified on iOS, 2026-12).
+	 * The app keeps bold, italic, underline, strikethrough, and links, but drops heading sizes,
+	 * <hr>, blockquote styling, and backgrounds, flattens nested lists, and breaks tables into one
+	 * cell per line. So headings become bold lines, and rules, quotes, lists, and tables are
+	 * spelled out with text symbols.
+	 */
+	mobile?: boolean;
+}
+
 /**
  * Converts Markdown to rich-text HTML for pasting into Microsoft Teams.
  */
-export function convertToTeamsHtml(md: string): string {
+export function convertToTeamsHtml(md: string, options: TeamsHtmlOptions = {}): string {
 	let text = resolveWikilinks(md);
 
 	// Callouts (e.g. > [!NOTE] Title) become a quote with a bold label
@@ -277,7 +359,10 @@ export function convertToTeamsHtml(md: string): string {
 		(code) => formatInlineCodeHtml(code),
 		(math) => formatCodeBlockHtml(`$$\n${math}\n$$`),
 		(math) => formatInlineCodeHtml(`$${math}$`),
-		(tableLines) => formatTableHtml(tableLines)
+		(tableLines) =>
+			options.mobile
+				? `<div>${formatTableRows(tableLines, formatTableCell, (name) => `<b>${name}</b>`).join("<br>")}</div>`
+				: formatTableHtml(tableLines)
 	);
 	const codeBlocks = extraction.blocks;
 	const lines = extraction.text.split("\n");
@@ -298,15 +383,25 @@ export function convertToTeamsHtml(md: string): string {
 			i++;
 		} else if (heading) {
 			const level = heading[1].length;
-			parts.push(`<h${level}>${formatInlineTeamsHtml(heading[2])}</h${level}>`);
+			parts.push(
+				options.mobile
+					? `<div><b>${formatInlineTeamsHtml(heading[2])}</b></div>`
+					: `<h${level}>${formatInlineTeamsHtml(heading[2])}</h${level}>`
+			);
 			i++;
 		} else if (HR_REGEX.test(line)) {
-			parts.push("<hr>");
+			parts.push(options.mobile ? `<div>${MOBILE_HR}</div>` : "<hr>");
 			i++;
 		} else if (QUOTE_REGEX.test(line)) {
-			const parsed = parseQuoteBlock(lines, i);
+			const parsed = parseQuoteBlock(lines, i, options.mobile === true);
 			parts.push(parsed.html);
 			i = parsed.nextIndex;
+		} else if (LIST_REGEX.test(line) && options.mobile) {
+			const { run, nextIndex } = collectListRun(lines, i);
+			// One <div> per line; <div>, not <p>, so no empty paragraph is added before a following
+			// paragraph.
+			parts.push(formatListRun(run, formatInlineTeamsHtml, NUMBER_PREFIX_HTML).map((item) => `<div>${item}</div>`).join(""));
+			i = nextIndex;
 		} else if (LIST_REGEX.test(line)) {
 			const parsed = parseListBlock(lines, i);
 			parts.push(parsed.html);
@@ -326,16 +421,137 @@ export function convertToTeamsHtml(md: string): string {
 }
 
 /**
- * Plain-text fallback for apps that cannot read text/html: Markdown with Obsidian-specific
- * syntax (wikilinks, embeds, callouts, task checkboxes) resolved to readable text.
+ * Renders a table as one line per row (`• Header: value / Header: value`): text in a
+ * proportional font cannot keep column alignment, and the Teams mobile app breaks HTML tables
+ * into one cell per line.
+ */
+function formatTableRows(
+	tableLines: string[],
+	formatCell: (cell: string) => string,
+	formatName: (name: string) => string = (name) => name
+): string[] {
+	const rows = tableLines.map(splitTableRow);
+	const header = rows[0].map(formatCell);
+	const body = rows.slice(2);
+	if (body.length === 0) {
+		return [header.map(formatName).join(" / ")];
+	}
+	return body.map((cells) => {
+		const pairs = header.map((name, c) => {
+			const value = formatCell(cells[c] ?? "");
+			return name ? `${formatName(name)}: ${value}` : value;
+		});
+		return `${MOBILE_BULLETS[0]} ${pairs.join(" / ")}`;
+	});
+}
+
+function formatTableText(tableLines: string[]): string {
+	return formatTableRows(tableLines, formatTableCellText).join("\n");
+}
+
+/**
+ * Collects the consecutive list lines starting at startIndex.
+ */
+function collectListRun(lines: string[], startIndex: number): { run: string[]; nextIndex: number } {
+	let j = startIndex;
+	while (j < lines.length && LIST_REGEX.test(lines[j])) j++;
+	return { run: lines.slice(startIndex, j), nextIndex: j };
+}
+
+/**
+ * Renders a run of list lines as text bullets (`•`/`◦`/`▸`/`▹`, numbers, `☐`/`☑`) indented with
+ * full-width spaces. Used for plain text and for mobile HTML, where the Teams mobile app flattens
+ * nested lists on paste but keeps the visible text.
+ */
+function formatListRun(listLines: string[], inline: (text: string) => string, numberPrefix = ""): string[] {
+	const indents: number[] = [];
+	// Next number per level. Like a rendered list (and Obsidian's reading view), a numbered list
+	// starts at its first item's number and counts up, whatever numbers the later items carry.
+	const counters: (number | undefined)[] = [];
+	return listLines.map((line) => {
+		const m = line.match(LIST_REGEX) as RegExpMatchArray;
+		const indent = indentWidth(m[1]);
+		while (indents.length > 0 && indents[indents.length - 1] > indent) indents.pop();
+		if (indents.length === 0 || indents[indents.length - 1] < indent) indents.push(indent);
+		const level = indents.length - 1;
+		counters.length = level + 1;
+
+		const task = line.trimStart().match(TASK_ITEM_REGEX);
+		const numbered = /\d/.test(m[2]);
+		// A bullet or task item ends the numbered list at its level
+		if (!numbered) counters[level] = undefined;
+		let body: string;
+		if (task) {
+			body = `${task[1] === " " ? "☐" : "☑"} ${inline(task[2])}`;
+		} else if (numbered) {
+			const number = counters[level] ?? parseInt(m[2], 10);
+			counters[level] = number + 1;
+			body = `${numberPrefix}${number}${m[2].slice(-1)}${NUMBER_SEPARATOR}${inline(m[3])}`;
+		} else if (/^[☐☑] /.test(m[3])) {
+			// Task items already converted to ballot boxes need no bullet
+			body = inline(m[3]);
+		} else {
+			body = `${MOBILE_BULLETS[level % MOBILE_BULLETS.length]} ${inline(m[3])}`;
+		}
+		return MOBILE_INDENT.repeat(level) + body;
+	});
+}
+
+/**
+ * Converts Markdown to marker-free plain text, the text/plain fallback of the Teams format.
+ *
+ * Plain text is for apps that do not read text/html. The Teams mobile app is one of them (verified
+ * on iOS, 2026-12): it pastes plain text as typed and never turns Markdown markers into
+ * formatting, even after sending. The paste target picks the format, and text copied on one
+ * device can be pasted on another, so this text is used on every platform: it drops the markers
+ * and uses symbols that read well as-is.
  */
 export function convertToTeamsPlain(md: string): string {
 	let text = resolveWikilinks(md);
+
 	text = text.replace(CALLOUT_REGEX, (_match: string, type: string, title: string) => {
 		const cleanTitle = title.trim();
-		return cleanTitle ? `> **[${type.toUpperCase()}]** ${cleanTitle}` : `> **[${type.toUpperCase()}]**`;
+		return cleanTitle ? `> [${type.toUpperCase()}] ${cleanTitle}` : `> [${type.toUpperCase()}]`;
 	});
-	text = text.replace(TASK_UNCHECKED_REGEX, "$1- ☐ $2");
-	text = text.replace(TASK_CHECKED_REGEX, "$1- ☑ $2");
-	return text.trim();
+
+	const extraction = extractCodeBlocks(
+		text,
+		(code) => code,
+		(code) => code,
+		(math) => math,
+		(math) => math,
+		(tableLines) => formatTableText(tableLines)
+	);
+	const codeBlocks = extraction.blocks;
+	const lines = extraction.text.split("\n");
+	const out: string[] = [];
+	let i = 0;
+
+	while (i < lines.length) {
+		const line = lines[i];
+		const heading = line.match(HEADING_REGEX);
+		const quote = line.match(QUOTE_REGEX);
+
+		if (CODE_PLACEHOLDER_REGEX.test(line)) {
+			out.push(line);
+		} else if (heading) {
+			out.push(`【${formatInlineTeamsText(heading[2].trim())}】`);
+		} else if (HR_REGEX.test(line)) {
+			out.push(MOBILE_HR);
+		} else if (quote) {
+			const content = quote[1].replace(/^(?:>\s?)+/, "");
+			out.push(MOBILE_QUOTE_PREFIX + formatInlineTeamsText(content));
+		} else if (LIST_REGEX.test(line)) {
+			const { run, nextIndex } = collectListRun(lines, i);
+			out.push(...formatListRun(run, formatInlineTeamsText));
+			i = nextIndex;
+			continue;
+		} else {
+			out.push(line.trim() === "" ? "" : formatInlineTeamsText(line));
+		}
+		i++;
+	}
+
+	// Collapse runs of blank lines before restoring code, so blank lines inside code blocks survive
+	return restoreCodeBlocks(out.join("\n").replace(/\n{3,}/g, "\n\n"), codeBlocks).trim();
 }

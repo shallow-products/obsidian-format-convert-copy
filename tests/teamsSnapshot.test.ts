@@ -86,14 +86,27 @@ describe("Microsoft Teams Format Automated Testing & Snapshot", () => {
 		expect(html).toMatchSnapshot();
 	});
 
-	it("produces a readable plain-text fallback without HTML", () => {
-		const plain = convertToTeamsPlain(content);
+	it("produces a marker-free plain-text fallback without HTML", () => {
+		const text = convertToTeamsPlain(content);
 
-		expect(plain).not.toMatch(/<(?:b|i|p|del|span|table|blockquote|pre|code|h[1-6])[ >]/);
-		expect(plain).toContain("> **[NOTE]** Release Update");
-		expect(plain).toContain("- ☐ Incomplete task item");
-		expect(plain).toContain("Team Standup");
-		expect(plain).not.toMatch(PRIVATE_USE);
-		expect(plain).toMatchSnapshot();
+		expect(text).not.toMatch(/<(?:b|i|p|del|span|table|blockquote|pre|code|h[1-6])[ >]/);
+
+		expect(text).toContain("【Heading 1 (Must render as the largest heading)】");
+		expect(text).toContain("Bold: Double asterisk bold and double underscore bold");
+		expect(text).toContain("Example Site (https://example.com)");
+		expect(text).toContain("Wiki Page (https://example.com/wiki/Item_(term))");
+		expect(text).toContain("user_account_id and intra-word config__value__name");
+		expect(text).toContain("\u3000\u3000\u3000▹ Level 4 nested item D");
+		expect(text).toContain("\u3000◦ Tab-indented child");
+		expect(text).toContain("☑ Completed task item");
+		expect(text).toContain("│ [NOTE] Release Update");
+		expect(text).toContain('    """Indentation must be preserved."""');
+		expect(text).toContain("• Product: Espresso Roast / Category: Coffee Beans / Price: $18.00 / Status: Available");
+		expect(text).toContain("Inline math: x_1 * y_1");
+		expect(text).toContain("costs $100 and $200 today");
+		expect(text).toContain("──────────");
+		expect(text).not.toMatch(/\*\*|~~|==|```|\[\[|^#+ |^> /m);
+		expect(text).not.toMatch(PRIVATE_USE);
+		expect(text).toMatchSnapshot();
 	});
 });

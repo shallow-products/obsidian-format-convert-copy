@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { convertMarkdown } from "../src/converters";
-import { convertToTeamsHtml, convertToTeamsPlain, formatInlineTeamsHtml } from "../src/converters/teams";
+import {
+	convertToTeamsHtml,
+	convertToTeamsPlain,
+	formatInlineTeamsHtml,
+	formatInlineTeamsText,
+} from "../src/converters/teams";
 
 describe("Teams inline formatting", () => {
 	it("uses tags that Teams keeps on paste", () => {
@@ -63,10 +68,91 @@ describe("Teams format dispatch", () => {
 		expect(result.label).toBe("Microsoft Teams");
 		expect(result.html).toBe("<p><b>bold</b> alias</p>");
 		expect(result.text).toBe(convertToTeamsPlain("**bold** [[Note|alias]]"));
-		expect(result.text).toBe("**bold** alias");
+		expect(result.text).toBe("bold alias");
 	});
 
-	it("produces the same output on mobile", () => {
-		expect(convertMarkdown("# T", "teams", true).html).toBe(convertMarkdown("# T", "teams", false).html);
+	it("produces the same inline HTML on mobile", () => {
+		expect(convertMarkdown("**a** _b_ ~~c~~", "teams", true).html).toBe(
+			convertMarkdown("**a** _b_ ~~c~~", "teams", false).html
+		);
+	});
+
+	it("renders lists as text bullets on mobile only", () => {
+		expect(convertMarkdown("- a", "teams", false).html).toBe("<ul><li>a</li></ul>");
+		expect(convertMarkdown("- a\n- b", "teams", true).html).toBe("<div>• a</div><div>• b</div>");
+	});
+
+	it("spells out headings, rules, quotes, and tables on mobile", () => {
+		expect(convertToTeamsHtml("## T\nbody", { mobile: true })).toBe("<div><b>T</b></div><p>body</p>");
+		expect(convertToTeamsHtml("---", { mobile: true })).toBe("<div>──────────</div>");
+		expect(convertToTeamsHtml("> a\n> **b**", { mobile: true })).toBe("<div>│ a<br>│ <b>b</b></div>");
+		expect(convertToTeamsHtml("| A | B |\n| --- | --- |\n| `x` | $y$ |", { mobile: true })).toBe(
+			"<div>• <b>A</b>: <code>x</code> / <b>B</b>: <code>$y$</code></div>"
+		);
+	});
+
+	it("renders text lists with nesting, numbers, and tasks", () => {
+		const md = "- **a**\n  - b\n    - c\n1. one\n   - x\n- [ ] todo\n- [x] done\n\nafter";
+		expect(convertToTeamsHtml(md, { mobile: true })).toBe(
+			"<div>• <b>a</b></div><div>\u3000◦ b</div><div>\u3000\u3000▸ c</div><div>\u200B1.\u00A0one</div><div>\u3000◦ x</div><div>☐ todo</div><div>☑ <del>done</del></div><p>after</p>"
+		);
+	});
+
+	it("uses the same marker-free plain text on every platform", () => {
+		expect(convertMarkdown("**bold**", "teams", true).text).toBe("bold");
+		expect(convertMarkdown("**bold**", "teams", false).text).toBe("bold");
+	});
+});
+
+describe("Teams plain text", () => {
+	it("removes inline markers", () => {
+		expect(formatInlineTeamsText("**b** _i_ ***bi*** ~~s~~ ==h== <u>u</u> `c`")).toBe("b i bi s h u c");
+	});
+
+	it("keeps snake_case and literal characters", () => {
+		expect(formatInlineTeamsText("snake_case_name config__value__name 1 < 2")).toBe(
+			"snake_case_name config__value__name 1 < 2"
+		);
+	});
+
+	it("expands links and drops unsafe targets", () => {
+		expect(formatInlineTeamsText("[**Docs**](https://example.com/a_b)")).toBe("Docs (https://example.com/a_b)");
+		expect(formatInlineTeamsText("[https://example.com](https://example.com)")).toBe("https://example.com");
+		expect(formatInlineTeamsText("[t](javascript:alert(1))")).toBe("t");
+	});
+
+	it("converts block structure", () => {
+		const md = "# Title\n\n- a\n  - b\n    - c\n1. one\n- [ ] todo\n- [x] **done**\n\n> quote\n\n---\nend";
+		expect(convertToTeamsPlain(md)).toBe(
+			"【Title】\n\n• a\n\u3000◦ b\n\u3000\u3000▸ c\n1.\u00A0one\n☐ todo\n☑ done\n\n│ quote\n\n──────────\nend"
+		);
+	});
+
+	it("converts callouts without markers", () => {
+		expect(convertToTeamsPlain("> [!NOTE]- Title\n> body")).toBe("│ [NOTE] Title\n│ body");
+	});
+
+	it("keeps code and math verbatim without fences or delimiters", () => {
+		expect(convertToTeamsPlain("```py\nif x:\n\n\n\n    y = **z**\n```")).toBe("if x:\n\n\n\n    y = **z**");
+		expect(convertToTeamsPlain("$$\nA = r^2\n$$")).toBe("A = r^2");
+		expect(convertToTeamsPlain("a $x_1$ b, costs $100 and $200")).toBe("a x_1 b, costs $100 and $200");
+	});
+
+	it("renders tables as one line per row", () => {
+		expect(convertToTeamsPlain("| A | B |\n| :-- | --: |\n| **x** | `y` |\n| 1 | |")).toBe(
+			"• A: x / B: y\n• A: 1 / B:"
+		);
+		expect(convertToTeamsPlain("| A | B |\n| --- | --- |")).toBe("A / B");
+	});
+
+	it("returns an empty string for empty input", () => {
+		expect(convertToTeamsPlain("\n\n")).toBe("");
+	});
+
+	it("numbers lists like the reading view, from each list's first number", () => {
+		const md = "1. a\n   2. b\n   3. c\n4. d\n   - x\n5. e\n- y\n3) f\n3) g";
+		expect(convertToTeamsPlain(md)).toBe(
+			"1.\u00A0a\n\u30002.\u00A0b\n\u30003.\u00A0c\n2.\u00A0d\n\u3000◦ x\n3.\u00A0e\n• y\n3)\u00A0f\n4)\u00A0g"
+		);
 	});
 });

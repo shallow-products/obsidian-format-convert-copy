@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	escapeHtml,
 	formatAlignedTable,
@@ -497,6 +497,7 @@ describe("getTargetText selection behavior", () => {
 
 import { copyToClipboard } from "../src/utils/clipboard";
 import { noticeInstances } from "./__mocks__/obsidian";
+import { Platform } from "obsidian";
 
 describe("copyToClipboard rich text and showNotification", () => {
 	beforeEach(() => {
@@ -578,6 +579,116 @@ describe("copyToClipboard rich text and showNotification", () => {
 		expect(stopImmediatePropagation).toHaveBeenCalled();
 		expect(listeners).toHaveLength(0);
 		expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+	});
+
+	const stubRenderedSelection = (execResult: boolean | "throw") => {
+		const events: string[] = [];
+		const body: any = { children: [] as any[], appendChild: (el: any) => body.children.push(el) };
+		const editor = { blur: vi.fn(() => events.push("blur")), focus: vi.fn(() => events.push("focus")) };
+		const savedRange = { saved: true };
+		const ranges: any[] = [savedRange];
+		const selection = {
+			get rangeCount() {
+				return ranges.length;
+			},
+			getRangeAt: (i: number) => ranges[i],
+			removeAllRanges: vi.fn(() => ranges.splice(0)),
+			addRange: vi.fn((r: any) => ranges.push(r)),
+		};
+		const listeners: string[] = [];
+		const created: any[] = [];
+		const doc: any = {
+			body,
+			activeElement: editor,
+			defaultView: { getSelection: () => selection },
+			createElement: () => {
+				const el: any = {
+					attrs: {} as Record<string, string>,
+					nodes: [] as any[],
+					setAttribute: (k: string, v: string) => (el.attrs[k] = v),
+					appendChild: (n: any) => el.nodes.push(n),
+					remove: () => body.children.splice(body.children.indexOf(el), 1),
+					styled: [] as any[],
+					querySelectorAll: (selector: string) => {
+						const node = { selector, style: {} as Record<string, string> };
+						el.styled.push(node);
+						return [node];
+					},
+				};
+				created.push(el);
+				return el;
+			},
+			importNode: (n: any) => n,
+			createRange: () => ({ selectNodeContents: vi.fn() }),
+			addEventListener: (type: string) => listeners.push(type),
+			removeEventListener: (type: string) => listeners.splice(listeners.indexOf(type), 1),
+			execCommand: vi.fn(() => {
+				events.push(`copy:${ranges.length}:${body.children.length}`);
+				if (execResult === "throw") throw new Error("not allowed");
+				return execResult;
+			}),
+		};
+		(globalThis as any).document = doc;
+		(globalThis as any).activeDocument = doc;
+		(globalThis as any).DOMParser = class {
+			parseFromString(html: string) {
+				return { body: { childNodes: [{ html }] } };
+			}
+		};
+		return { doc, body, editor, events, ranges, savedRange, listeners, created };
+	};
+
+	describe("rendered selection copy on mobile", () => {
+		beforeEach(() => {
+			Platform.isMobile = true;
+		});
+		afterEach(() => {
+			Platform.isMobile = false;
+			delete (globalThis as any).DOMParser;
+		});
+
+		it("copies the rendered HTML natively and restores the page state", async () => {
+			const { body, editor, events, ranges, savedRange, listeners, created } = stubRenderedSelection(true);
+
+			const success = await copyToClipboard("Bold", "Microsoft Teams", "<p><b>Bold</b></p>", false, undefined, {
+				renderedSelectionOnMobile: true,
+			});
+
+			expect(success).toBe(true);
+			// Editor blurred before the copy, which ran with only the rendered container selected
+			expect(events).toEqual(["blur", "copy:1:1", "focus"]);
+			expect(body.children).toHaveLength(0);
+			expect(ranges).toEqual([savedRange]);
+			expect(listeners).toHaveLength(0);
+			expect(editor.focus).toHaveBeenCalledWith({ preventScroll: true });
+			// Bold and italic are pinned so theme weights do not hide them from the OS
+			expect(created[0].styled).toEqual([
+				{ selector: "b, strong, th", style: { fontWeight: "bold" } },
+				{ selector: "i, em", style: { fontStyle: "italic" } },
+			]);
+			expect(navigator.clipboard.write).not.toHaveBeenCalled();
+		});
+
+		it.each([false, "throw"] as const)("falls back to ClipboardItem when the copy command returns %s", async (result) => {
+			const { body } = stubRenderedSelection(result);
+
+			const success = await copyToClipboard("Bold", "Microsoft Teams", "<p><b>Bold</b></p>", false, undefined, {
+				renderedSelectionOnMobile: true,
+			});
+
+			expect(success).toBe(true);
+			expect(body.children).toHaveLength(0);
+			expect(navigator.clipboard.write).toHaveBeenCalled();
+		});
+
+		it("is not used unless requested", async () => {
+			const { doc } = stubRenderedSelection(true);
+
+			await copyToClipboard("Bold", "Slack", "<b>Bold</b>", false);
+
+			expect(doc.execCommand).not.toHaveBeenCalled();
+			expect(navigator.clipboard.write).toHaveBeenCalled();
+		});
 	});
 
 	it("falls back to plain text when the copy event does not run", async () => {

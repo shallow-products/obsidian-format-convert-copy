@@ -9,7 +9,7 @@
 
 Designed from the ground up for seamless cross-platform usage across **Desktop (macOS, Windows, Linux)** and **Mobile (iOS, Android)**.
 
-**English** | [日本語](https://github.com/shallow-products/obsidian-format-convert-copy/blob/master/README.ja.md)
+**English** | [日本語](./README.ja.md)
 
 ---
 
@@ -17,17 +17,17 @@ Designed from the ground up for seamless cross-platform usage across **Desktop (
 
 - 🌐 **Multilingual Support (i18n)**: Automatically detects Obsidian's UI language to provide a native interface in English (default) and Japanese.
 - 🚀 **One-Tap Multi-Platform Copy**:
-  - **Slack**: Synthesizes Slack's internal Quill Delta format (`slack/texty`) on Desktop for native code blocks, 5-level nested lists, blockquotes, and formatting, with clean mrkdwn fallback for mobile.
+  - **Slack**: On desktop, writes Slack's internal Quill Delta format (`slack/texty`) for native code blocks, 5-level nested lists, blockquotes, and formatting. On mobile, writes HTML for the Slack mobile app (5-level nested lists, bold, italic, strikethrough, links), with a plain-text fallback.
   - **Discord**: Full Discord Markdown conversion (`**bold**`, `*italic*`, `__underline__`, `~~strike~~`, code fences).
   - **WhatsApp**: WhatsApp-specific formatting (`*bold*`, `_italic_`, `~strike~`, expanded link syntax).
-  - **Microsoft Teams**: Rich text (`text/html`) that Teams pastes natively: headings, nested lists, quotes, code blocks, real tables, highlights (`==text==`), and links.
+  - **Microsoft Teams**: Rich text (`text/html`) that Teams desktop pastes natively: headings, nested lists, quotes, code blocks, real tables, highlights (`==text==`), and links. The Teams mobile app supports less; see [Microsoft Teams on mobile](#microsoft-teams-on-mobile).
   - **Raw Markdown**: Cleanly copy active note or selection without formatting modifications.
 - 📱 **Built for Mobile Ergonomics (iOS & Android)**:
   - **Mobile Navigation Bar**: Direct copy buttons or full format selection menu.
-  - **Mobile Keyboard Toolbar**: Distinct, recognizable icons (`share-2`, `message-square`, `message-circle`, `file-text`, `copy`) for one-tap toolbar access.
+  - **Mobile Keyboard Toolbar**: Distinct, recognizable icons (`share-2`, `message-square`, `message-circle`, `users`, `file-text`, `copy`) for one-tap toolbar access.
   - **File Explorer Long-Press**: Convert entire notes directly from file lists without opening them.
 - 📐 **Automatic Markdown Table Formatting**:
-  - Automatically aligns columns and formats Markdown tables into monospace code blocks (` ``` ` / `<pre><code>`) so tables never misalign in chat apps.
+  - For Slack, Discord, and WhatsApp, aligns columns and formats Markdown tables into monospace code blocks so tables do not misalign in chat apps. (Microsoft Teams gets real tables instead.)
   - Full support for CJK (Japanese, Chinese, Korean) double-width character alignment.
 - 🧮 **LaTeX / MathJax Protection**:
   - Inline math (`$...$`) and block math (`$$...$$`) are protected against accidental formatting (prevents subscripts `_` and asterisks `*` from corrupting formulas).
@@ -44,7 +44,7 @@ Designed from the ground up for seamless cross-platform usage across **Desktop (
 
 ## Syntax Conversion Comparison
 
-| Obsidian Syntax | Slack (Desktop: texty / Mobile: HTML) | Discord | WhatsApp | Microsoft Teams (HTML) |
+| Obsidian Syntax | Slack (Desktop: texty / Mobile: HTML) | Discord | WhatsApp | Microsoft Teams (Desktop: HTML) |
 | :--- | :--- | :--- | :--- | :--- |
 | `**Bold**` / `__Bold__` | `*Bold*` / `<b>Bold</b>` | `**Bold**` | `*Bold*` | `<b>Bold</b>` |
 | `*Italic*` / `_Italic_` | `_Italic_` / `<i>Italic</i>` | `*Italic*` | `_Italic_` | `<i>Italic</i>` |
@@ -52,13 +52,13 @@ Designed from the ground up for seamless cross-platform usage across **Desktop (
 | `<u>Underline</u>` | Plain text / `<u>Underline</u>` | `__Underline__` (native underline) | Plain text (stripped) | `<u>Underline</u>` |
 | `# Heading` | `*Heading*` / `<b>Heading</b>` | `#..### Heading` (preserved) / `####..######` (bold fallback) | `*Heading*` (bold fallback) | `<h1>`..`<h6>` (native headings) |
 | `1. Numbered List` | `1. Item` (5-level nested list) | `1. Item` | `1. Item` | `<ol>` (nested list) |
-| `- Bullet` / `* Bullet` | `• Bullet` / `<ul><li>` (5-level nested list) | `- Bullet` (deep nesting supported) | `- Bullet` (single level) | `<ul>` (nested list) |
+| `- Bullet` / `* Bullet` | `• Bullet` / `<ul><li>` (5-level nested list) | `- Bullet` (indentation kept) | `- Bullet` (indentation kept; WhatsApp shows nested items flat) | `<ul>` (nested list) |
 | `- [ ] Task` | `☐ Task` | `☐ Task` | `☐ Task` | `☐ Task` |
 | `- [x] Done` | `☑ Done` | `☑ ~~Done~~` (strikethrough) | `☑ Done` | `☑ <del>Done</del>` (strikethrough) |
 | `` `Inline Code` `` | `` `code` `` / `<code>code</code>` | `` `code` `` | `` `code` `` | `<code>code</code>` |
-| ```` ```Code Block``` ```` | Native block (Desktop) / `<pre><code>` (Mobile) | Native code block (```` ``` ````) | Monospace block (```` ``` ````) | `<pre><code>` (native code block) |
-| `> Quote` | Native quote (Desktop) / `<blockquote>` (Mobile) | `> Quote` (native quote) | `> Quote` (native quote) | `<blockquote>` (native quote) |
-| `> [!NOTE] Callout` | Bold-titled quote (Desktop) / `<blockquote><b>` (Mobile) | `> **[NOTE]**` (or `> **[Title]**`) | `> *[NOTE]*` (or `> *[Title]*`) | `<blockquote><b>[NOTE]</b>` |
+| ```` ```Code Block``` ```` | Native block (Desktop) / ```` ``` ```` fenced text (Mobile) | Native code block (```` ``` ````) | Monospace block (```` ``` ````) | `<pre><code>` (native code block) |
+| `> Quote` | Native quote (Desktop) / `> Quote` text (Mobile) | `> Quote` (native quote) | `> Quote` (native quote) | `<blockquote>` (native quote) |
+| `> [!NOTE] Callout` | Bold-titled quote (Desktop) / `> ` + bold `[NOTE]` text (Mobile) | `> **[NOTE]**` (or `> **[Title]**`) | `> *[NOTE]*` (or `> *[Title]*`) | `<blockquote><b>[NOTE]</b>` |
 | `[Title](url)` | `<url\|Title>` / `<a href="...">` | `[Title](url)` | `Title (url)` (auto-expanded) | `<a href="...">` |
 | `[[Note\|Alias]]` | `Alias` | `Alias` | `Alias` | `Alias` |
 | `![[image.png\|300]]` | `[image: image.png]` | `[image: image.png]` | `[image: image.png]` | `[image: image.png]` |
@@ -67,6 +67,34 @@ Designed from the ground up for seamless cross-platform usage across **Desktop (
 | `$$E = mc^2$$` | Protected code block | Protected code block | Protected code block | Protected code block |
 | `$x_1 * y_1$` | Protected inline code | Protected inline code | Protected inline code | Protected inline code |
 | Markdown Tables | Monospace code block (auto-aligned)| Monospace code block (auto-aligned)| Monospace code block (auto-aligned)| Native Teams table (`<table>`) |
+
+### Microsoft Teams on mobile
+
+The table above shows the Teams desktop app. The Teams mobile app ignores pasted HTML and reads only the rich text that the OS writes when you copy a selection on screen. On mobile, the plugin renders the converted note off-screen, selects it, and copies it, so the Teams mobile app gets rich text it can read. (Verified with the Teams iOS app.)
+
+What the Teams mobile app keeps:
+
+- **Bold**, *italic* (Latin letters only; Japanese and other CJK text has no italic), ~~strikethrough~~, underline, and links.
+
+What it cannot keep, and what the plugin writes instead:
+
+| Element | Teams mobile app result |
+| :--- | :--- |
+| Headings | Bold line (no larger text) |
+| Horizontal rules | `──────────` line |
+| Quotes and callouts | Lines starting with `│` |
+| Lists | Text bullets (`•` `◦` `▸` `▹`) indented with full-width spaces. Numbers are written as text and follow the reading view (each list counts up from its first number). |
+| Task lists | `☐` / `☑` |
+| Tables | One line per row: `• Column: value / Column: value` |
+| Highlights, inline code style | Plain text |
+
+Known limitations:
+
+- Real Teams lists and tables cannot be created from Obsidian. Teams keeps them only when copied from Teams itself, through a private clipboard format that Obsidian cannot write.
+- Wrapped lines of a list item start at the left edge, because the Teams mobile app drops indentation styles.
+- Copying only a selection may not work on iOS: the whole note is copied instead.
+
+Apps that read only plain text get text without Markdown markers (`【Heading】`, `•` bullets, `☐`/`☑`, `title (url)`, one line per table row). The plain text and the rich text are copied together, and the paste target picks the one it supports.
 
 ---
 
@@ -131,7 +159,7 @@ Open the Command Palette (`Ctrl/Cmd + P`) and search for:
   - [Slack Comprehensive Test Suite](./tests/manual/slack-comprehensive-test.md): Full test fixture for Slack native Quill Delta format (headings, 5-level nested lists, tables, callouts, code blocks, task lists).
   - [Discord Comprehensive Test Suite](./tests/manual/discord-comprehensive-test.md): Full test fixture for Discord Markdown (native headings `#..###`, underline `__text__`, spoiler `||spoiler||`, task strikethroughs).
   - [WhatsApp Comprehensive Test Suite](./tests/manual/whatsapp-comprehensive-test.md): Full test fixture for WhatsApp syntax (`*bold*`, `_italic_`, `~strike~`, heading bolding, auto-expanded links `title (url)`).
-  - [Microsoft Teams Comprehensive Test Suite](./tests/manual/teams-comprehensive-test.md): Full test fixture for the Teams rich-text format (headings, nested lists, quotes, callouts, code blocks, real tables, highlights).
+  - [Microsoft Teams Comprehensive Test Suite](./tests/manual/teams-comprehensive-test.md): Full test fixture for the Teams rich-text format (headings, nested lists, quotes, callouts, code blocks, real tables, highlights) and the Teams mobile app.
 
 ---
 
